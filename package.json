@@ -1,0 +1,16 @@
+{
+  "name": "yojiro-sushi-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && npx --yes serve dist -l 4173"
+  },
+  "devDependencies": {
+    "@fontsource/dela-gothic-one": "^5.0.0",
+    "@fontsource/zen-kaku-gothic-new": "^5.0.0",
+    "esbuild": "^0.25.0",
+    "three": "^0.170.0"
+  }
+}

@@ -1,0 +1,92 @@
+# Novo site do Yojiro Sushi (São Vicente - SP)
+
+Site estático (HTML, CSS e JavaScript), sem framework. Todo o conteúdo editável fica em **`src/dados.js`**. Menu, rodapé, mapa, SEO, calculadora, formulário de reserva e "Aberto agora" leem esse arquivo.
+
+## Antes de publicar
+
+O site ainda não tem fotos do Yojiro nem algumas informações que só o restaurante confirma. A lista está no fim de `src/dados.js` (campo `pendencias`) e aparece no terminal a cada build. Resumo:
+
+- Valores atuais: os de `valores.faixas` vieram de um story do Instagram de ago/2026. Confirme também as regras kids, o desconto de bariátricos (20%) e quais bebidas estão incluídas.
+- Horários e feriados (a lista de `feriados` usa o horário de domingo).
+- Número de WhatsApp para reservas e e-mail. Enquanto `whatsapp` estiver vazio, o formulário gera uma mensagem para copiar e há botão de ligar para (13) 3395-5244.
+- Cardápio: o arquivo em PDF (`cardapio.pdf`) e os itens de cada categoria. Enquanto os itens estiverem vazios, aparece um aviso orientando a ligar.
+- Logo em arquivo e fotos reais com autorização.
+- Manobrista/estacionamento, grupos e eventos (estão comentados em `bomSaber`).
+- Autorização para usar os trechos das avaliações.
+- Quem registra o domínio (`yojirosushi.com.br` é um palpite; confirme).
+- Conferir com quem lê japonês: 寿司 e 食べ放題.
+- Política de privacidade: é um modelo. Preencha razão social e CNPJ e peça revisão jurídica.
+
+## Rodar no computador
+
+```bash
+npm install
+npm run build        # gera a pasta dist/
+npm run dev          # gera e abre em http://localhost:4173
+```
+
+Para ver os objetos 3D em um aparelho que o site considera fraco (poucos núcleos ou pouca memória), abra a página com `?3d=1` no final do endereço.
+
+## Como trocar as coisas (tudo em `src/dados.js`)
+
+| O que | Onde |
+|---|---|
+| Endereço, telefone, WhatsApp, e-mail, Instagram | `endereco`, `telefone`, `whatsapp`, `email`, `instagram` |
+| Horários | `horarios` (0 = domingo ... 6 = sábado; `'00:00'` como fechamento = meia-noite; vários turnos por dia) |
+| Feriados | `feriados`: texto `'2026-12-25'` (usa horário de domingo) ou `{ data: '2026-12-31', turnos: [['18:30','01:00']] }` |
+| Faixa de aviso no topo | `aviso.texto` (vazio esconde a faixa) |
+| Nota e total de avaliações | `google.nota`, `google.avaliacoes`, `google.atualizadoEm` |
+| Valores do rodízio, kids e bariátricos | `valores` (a calculadora usa esses números) |
+| Cardápio e PDF | `cardapio.pdf`, `cardapio.categorias[].itens` (`{ nome, descricao }`) |
+| Avaliações em texto | `avaliacoes` |
+| Perguntas frequentes | `faq` (`{tel}` vira o telefone) |
+| Google Tag Manager e Pixel | `medicao.gtm`, `medicao.pixelFacebook` |
+
+Depois de editar, rode `npm run build` (na Vercel isso é automático a cada envio ao GitHub).
+
+### Fotos
+
+1. Coloque os arquivos (de preferência WebP, até 1600 px de largura) em `public/img/`.
+2. Em `src/dados.js`, preencha o caminho em `fotos` (por exemplo `hero: '/img/hero.webp'`) e em `galeria[].src`.
+3. Onde não há foto aparece um espaço marcado "foto pendente". No HTML gerado há um comentário `TROCAR FOTO` em cada um.
+
+Use só fotos do próprio Yojiro, com autorização. Se usar foto de banco gratuito, registre em `CREDITOS.md` e não diga que é do restaurante.
+
+### Logo
+
+O site monta "YOJIRO / SUSHI" só com texto (Dela Gothic One). O pincel e os hashis vermelhos da identidade não foram redesenhados. Quando o dono enviar o arquivo da logo, troque a função `logo()` em `src/paginas.js` por uma tag `<img>`.
+
+## Publicar na Vercel e apontar o domínio
+
+1. Crie um repositório no GitHub e envie esta pasta (`git remote add origin ...` e `git push -u origin main`).
+2. Na Vercel: Add New, Project, escolha o repositório. O `vercel.json` já define o build (`npm run build`) e a saída (`dist`).
+3. Em Settings, Domains, adicione o domínio e o `www`. A Vercel mostra os registros DNS a criar no provedor do domínio.
+4. Troque `dominio` em `src/dados.js` pelo endereço real (ele vale para canonical, OG, sitemap e dados estruturados) e rode o build de novo.
+5. Envie `/sitemap.xml` no Google Search Console.
+6. Coloque o endereço do site no Perfil da Empresa no Google e troque o linklist.bio do Instagram (`@yojirosushisaovicente`) pelo link do site.
+
+## Animações e acessibilidade
+
+- Título com varredura em `clip-path`, carimbo (hanko) que "bate" no cartaz de valores, contadores e barra de progresso. Só `transform`, `opacity` e `clip-path` são animados, entre 500 e 900 ms. A barra de progresso e a saída do sol do hero usam CSS ligado à rolagem onde o navegador suporta; o resto entra por IntersectionObserver.
+- Os quatro objetos 3D (nigiri no início, hashi no rodízio, obon no cardápio, chōchin nos horários) carregam só quando estão perto da tela. A lanterna acende quando o restaurante está aberto. Sem WebGL, em aparelho fraco ou com "reduzir movimento", aparece uma imagem estática do mesmo objeto.
+- O zoom por pinça está liberado no celular. Foco visível, rótulos de formulário e contraste foram revisados.
+
+## Privacidade (LGPD)
+
+- O formulário de reserva e a calculadora não enviam dados para servidor: só montam uma mensagem.
+- O aviso de cookies só aparece se houver ID de GTM ou Pixel em `medicao`, e a medição só carrega depois do "Aceitar".
+- O navegador guarda apenas o último nome digitado, a última escolha da calculadora e a resposta do aviso de cookies.
+
+## Estrutura
+
+```
+src/dados.js        conteúdo editável
+src/paginas.js      gera o HTML (seções, SEO, JSON-LD)
+src/css/main.css    estilos
+src/js/site.js      comportamento (reserva, calculadora, status, busca, rolagem)
+src/js/cena3d.js    objetos 3D (Three.js, carregado sob demanda)
+public/             fontes, ícones, imagem de compartilhamento, pasta img/
+build.mjs           gera dist/
+dist/               site pronto
+contexto/           prompt original e prints de referência
+```
