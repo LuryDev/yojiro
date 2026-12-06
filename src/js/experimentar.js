@@ -21,15 +21,19 @@
   const vazio = $('#qe-vazio');
   const status = $('#qe-status');
   const campoNome = $('#qe-nome');
-  const previa = $('#qe-previa');
   const previaImg = $('#qe-previa-img');
+  const toast = $('#qe-toast');
+  const abaLista = $('#qe-aba-lista');
+  const abaImg = $('#qe-aba-img');
+  const vLista = $('#qe-v-lista');
+  const vImg = $('#qe-v-img');
 
   const ORIGENS = ['Rodízio', 'À la carte'];
   let itens = [];
   try {
     const bruto = JSON.parse(guarda.ler(CHAVE) || '[]');
     if (Array.isArray(bruto)) itens = bruto.filter((i) => i && typeof i.id === 'string' && typeof i.nome === 'string').slice(0, 200)
-      .map((i) => ({ id: i.id, nome: i.nome.slice(0, 120), cat: String(i.cat || '').slice(0, 60), grupo: String(i.grupo || '').slice(0, 60), origem: ORIGENS.includes(i.origem) ? i.origem : 'Rodízio' }));
+      .map((i) => ({ id: i.id, nome: i.nome.slice(0, 120), cat: String(i.cat || '').slice(0, 60), grupo: String(i.grupo || '').slice(0, 60), origem: ORIGENS.includes(i.origem) ? i.origem : 'Rodízio', q: Math.min(9, Math.max(1, Math.floor(Number(i.q)) || 1)) }));
   } catch { itens = []; }
   campoNome.value = guarda.ler(CHAVE_NOME) || '';
 
@@ -45,41 +49,59 @@
 
   /* ------------------------------------------------------------ Tela */
   let timerPrevia = 0;
+  let timerToast = 0;
+  let aba = 'lista';
+  const total = () => itens.reduce((n, i) => n + i.q, 0);
   const plural = (n) => `${n} ${n === 1 ? 'item' : 'itens'}`;
+  const rotuloItem = (i) => (i.q > 1 ? `${i.q}× ${i.nome}` : i.nome);
+
+  const avisar = (msg) => {
+    if (!painel.hidden) return;
+    toast.textContent = msg; toast.classList.add('on');
+    clearTimeout(timerToast); timerToast = setTimeout(() => toast.classList.remove('on'), 1900);
+  };
+
   const sincronizar = () => {
     $$('.qe').forEach((b) => b.setAttribute('aria-pressed', String(tem(b.dataset.qe))));
-    $$('[data-qe-n]').forEach((e) => { e.textContent = String(itens.length); });
+    $$('[data-qe-n]').forEach((e) => { e.textContent = String(total()); });
     const aberto = !painel.hidden;
     if (barra) barra.hidden = itens.length === 0 || aberto;
     const resumo = $('#resumo-qe');
     if (resumo) {
       resumo.hidden = itens.length === 0;
-      $('#resumo-qe-txt').textContent = `Sua lista Quero Experimentar! (${plural(itens.length)}) vai junto com a mensagem.`;
+      $('#resumo-qe-txt').textContent = `Sua lista Quero Experimentar! (${plural(total())}) vai junto com a mensagem.`;
     }
     desenharLista();
-    if (aberto) { clearTimeout(timerPrevia); timerPrevia = setTimeout(atualizarPrevia, 300); }
+    if (aberto && aba === 'img') { clearTimeout(timerPrevia); timerPrevia = setTimeout(atualizarPrevia, 250); }
   };
 
   const desenharLista = () => {
+    const vazioAgora = itens.length === 0;
     lista.textContent = '';
-    const grupos = porOrigem();
-    vazio.hidden = itens.length > 0;
-    $('#qe-png').disabled = $('#qe-pdf').disabled = $('#qe-limpar').disabled = itens.length === 0;
-    const comp = $('#qe-compartilhar'); if (comp) comp.disabled = itens.length === 0;
-    grupos.forEach(([origem, lst]) => {
+    vazio.hidden = !vazioAgora;
+    $('#qe-nome').closest('.campo').hidden = vazioAgora;
+    ['#qe-png', '#qe-pdf', '#qe-limpar', '#qe-compartilhar'].forEach((q) => { const e = $(q); if (e) e.disabled = vazioAgora; });
+    porOrigem().forEach(([origem, lst]) => {
       const sec = document.createElement('section'); sec.className = 'qe-sec';
       const h = document.createElement('h3'); h.textContent = origem === 'Rodízio' ? 'No rodízio' : 'À la carte'; sec.append(h);
-      const cats = [...new Set(lst.map((i) => i.cat))];
-      cats.forEach((cat) => {
+      [...new Set(lst.map((i) => i.cat))].forEach((cat) => {
         const sub = document.createElement('h4'); sub.textContent = cat; sec.append(sub);
         const ul = document.createElement('ul');
         lst.filter((i) => i.cat === cat).forEach((i) => {
           const li = document.createElement('li');
-          const t = document.createElement('span'); t.textContent = i.nome;
+          const t = document.createElement('span'); t.className = 'qe-nome-item'; t.textContent = i.nome;
           if (i.grupo && i.grupo !== cat) { const g = document.createElement('small'); g.textContent = i.grupo; t.append(g); }
+          const ctl = document.createElement('div'); ctl.className = 'qe-ctl';
+          const qtd = document.createElement('div'); qtd.className = 'qe-qtd'; qtd.setAttribute('role', 'group'); qtd.setAttribute('aria-label', `Quantidade de ${i.nome}`);
+          const menos = document.createElement('button'); menos.type = 'button'; menos.dataset.qtd = '-1'; menos.dataset.id = i.id; menos.textContent = '−';
+          menos.setAttribute('aria-label', `Diminuir ${i.nome}`); menos.disabled = i.q <= 1;
+          const out = document.createElement('output'); out.textContent = String(i.q);
+          const mais = document.createElement('button'); mais.type = 'button'; mais.dataset.qtd = '1'; mais.dataset.id = i.id; mais.textContent = '+';
+          mais.setAttribute('aria-label', `Aumentar ${i.nome}`); mais.disabled = i.q >= 9;
+          qtd.append(menos, out, mais);
           const x = document.createElement('button'); x.type = 'button'; x.className = 'qe-rem'; x.dataset.rem = i.id;
           x.setAttribute('aria-label', `Remover da lista: ${i.nome}`); x.textContent = '×';
-          li.append(t, x); ul.append(li);
+          ctl.append(qtd, x); li.append(t, ctl); ul.append(li);
         });
         sec.append(ul);
       });
@@ -89,10 +111,23 @@
 
   const alternar = (btn) => {
     const id = btn.dataset.qe;
-    if (tem(id)) itens = itens.filter((i) => i.id !== id);
-    else itens.push({ id, nome: btn.dataset.nome, cat: btn.dataset.cat, grupo: btn.dataset.grupo, origem: btn.dataset.origem });
+    if (tem(id)) { itens = itens.filter((i) => i.id !== id); avisar(`Removido: ${btn.dataset.nome}`); }
+    else {
+      itens.push({ id, nome: btn.dataset.nome, cat: btn.dataset.cat, grupo: btn.dataset.grupo, origem: btn.dataset.origem, q: 1 });
+      avisar(`Adicionado: ${btn.dataset.nome}`);
+    }
     salvar(); sincronizar();
     if (barra && !barra.hidden && !reduzido) { barra.classList.remove('pop'); void barra.offsetWidth; barra.classList.add('pop'); }
+  };
+
+  const trocarAba = (qual, foco) => {
+    aba = qual;
+    const img = qual === 'img';
+    abaLista.setAttribute('aria-selected', String(!img)); abaImg.setAttribute('aria-selected', String(img));
+    abaLista.tabIndex = img ? -1 : 0; abaImg.tabIndex = img ? 0 : -1;
+    vLista.hidden = img; vImg.hidden = !img;
+    if (foco) (img ? abaImg : abaLista).focus();
+    if (img) atualizarPrevia();
   };
 
   /* ------------------------------------------------------------ Abrir e fechar */
@@ -100,10 +135,12 @@
   const focaveis = () => $$('button:not([disabled]), a[href], input, [tabindex]:not([tabindex="-1"])', painel).filter((e) => !e.hidden && e.offsetParent !== null);
   const abrir = (de) => {
     abridor = de || document.activeElement;
+    toast.classList.remove('on');
     painel.hidden = false; fundo.hidden = false;
     document.documentElement.classList.add('qe-aberto');
     void painel.offsetWidth;
     painel.classList.add('aberto'); fundo.classList.add('aberto');
+    trocarAba('lista');
     sincronizar();
     $('.qe-fechar', painel).focus({ preventScroll: true });
   };
@@ -120,6 +157,12 @@
   document.addEventListener('click', (e) => {
     const t = e.target;
     const add = t.closest('.qe'); if (add) { alternar(add); return; }
+    const qt = t.closest('[data-qtd]');
+    if (qt) {
+      const it = itens.find((i) => i.id === qt.dataset.id);
+      if (it) { it.q = Math.min(9, Math.max(1, it.q + Number(qt.dataset.qtd))); salvar(); sincronizar(); const novo = $(`[data-qtd="${qt.dataset.qtd}"][data-id="${CSS.escape(it.id)}"]`, lista); if (novo && !novo.disabled) novo.focus(); }
+      return;
+    }
     const rem = t.closest('[data-rem]');
     if (rem) { itens = itens.filter((i) => i.id !== rem.dataset.rem); salvar(); sincronizar(); return; }
     const ab = t.closest('[data-qe-abrir]'); if (ab) { abrir(ab); return; }
@@ -134,7 +177,12 @@
     if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
     else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
   });
-  campoNome.addEventListener('input', () => { guarda.gravar(CHAVE_NOME, campoNome.value.trim()); clearTimeout(timerPrevia); timerPrevia = setTimeout(atualizarPrevia, 400); });
+  abaLista.addEventListener('click', () => trocarAba('lista'));
+  abaImg.addEventListener('click', () => trocarAba('img'));
+  [abaLista, abaImg].forEach((a) => a.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); trocarAba(a === abaLista ? 'img' : 'lista', true); }
+  }));
+  campoNome.addEventListener('input', () => { guarda.gravar(CHAVE_NOME, campoNome.value.trim()); clearTimeout(timerPrevia); if (aba === 'img') timerPrevia = setTimeout(atualizarPrevia, 400); });
   $('#qe-limpar').addEventListener('click', () => { itens = []; salvar(); sincronizar(); status.textContent = 'Lista limpa.'; });
 
   /* ------------------------------------------------------------ Imagem */
@@ -191,7 +239,7 @@
     if (desenhar) { ctx.fillStyle = COR.papel; ctx.font = `700 36px ${F_TXT}`; }
     T(nome ? `Lista de ${nome}` : 'Minha lista para a mesa', M, y + 30); y += 52;
     if (desenhar) { ctx.fillStyle = COR.suave; ctx.font = `500 25px ${F_TXT}`; }
-    T(`${plural(itens.length)} · montada em ${new Date().toLocaleDateString('pt-BR')}`, M, y + 22); y += 62;
+    T(`${plural(total())} · montada em ${new Date().toLocaleDateString('pt-BR')}`, M, y + 22); y += 62;
     if (desenhar) { ctx.fillStyle = COR.linha; ctx.fillRect(M, y, maxW, 2); }
     y += 52;
 
@@ -211,8 +259,8 @@
           const its = doCat.filter((i) => i.grupo === grupo);
           ctx.font = `500 31px ${F_TXT}`;
           for (let k = 0; k < its.length; k += 2) {
-            const a = quebrar(ctx, its[k].nome, colW - 34);
-            const b = its[k + 1] ? quebrar(ctx, its[k + 1].nome, colW - 34) : [];
+            const a = quebrar(ctx, rotuloItem(its[k]), colW - 34);
+            const b = its[k + 1] ? quebrar(ctx, rotuloItem(its[k + 1]), colW - 34) : [];
             const n = Math.max(a.length, b.length);
             if (desenhar) {
               ctx.fillStyle = COR.papel; ctx.font = `500 31px ${F_TXT}`;
@@ -267,15 +315,18 @@
   let urlPrevia = '';
   let versaoPrevia = 0;
   const atualizarPrevia = async () => {
-    if (painel.hidden) return;
-    if (!itens.length) { previa.hidden = true; return; }
+    if (painel.hidden || aba !== 'img') return;
+    const nota = $('#qe-previa-nota');
+    if (!itens.length) { previaImg.removeAttribute('src'); previaImg.hidden = true; nota.textContent = 'Adicione itens na aba Lista para ver a imagem.'; return; }
+    previaImg.hidden = false;
+    nota.textContent = 'Assim a imagem vai sair. Não é um pedido: valores e disponibilidade são confirmados no restaurante.';
     const v = ++versaoPrevia;
     try {
-      const c = await montarCanvas(); const b = await paraBlob(c, 'image/jpeg', 0.82);
+      const c = await montarCanvas(); const b = await paraBlob(c, 'image/jpeg', 0.84);
       if (v !== versaoPrevia) return;
       if (urlPrevia) URL.revokeObjectURL(urlPrevia);
-      urlPrevia = URL.createObjectURL(b); previaImg.src = urlPrevia; previa.hidden = false;
-    } catch { previa.hidden = true; }
+      urlPrevia = URL.createObjectURL(b); previaImg.src = urlPrevia;
+    } catch { nota.textContent = 'Não foi possível montar a prévia agora. Você ainda pode baixar a imagem.'; }
   };
 
   /* ------------------------------------------------------------ PDF (uma página, imagem JPEG embutida) */
@@ -339,7 +390,7 @@
       if (!itens.length) return '';
       const linhas = ['Quero experimentar (lista do site):'];
       porOrigem().forEach(([o, l]) => {
-        const nomes = l.map((i) => i.nome);
+        const nomes = l.map((i) => (i.q > 1 ? `${i.q}x ${i.nome}` : i.nome));
         const mostra = nomes.slice(0, 25).join(', ') + (nomes.length > 25 ? ` e mais ${nomes.length - 25}` : '');
         linhas.push(`${o === 'Rodízio' ? 'No rodízio' : 'À la carte'}: ${mostra}`);
       });

@@ -36,8 +36,8 @@ const hanko = (cls = '') => `<svg class="hanko ${cls}" viewBox="0 0 100 100" rol
 const ico = {
   rel: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>',
-  mais: '<svg class="i-mais" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-  ok: '<svg class="i-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  mais: '<svg class="i-mais" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  ok: '<svg class="i-ok" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   menos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
   esq: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   dir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
@@ -172,7 +172,10 @@ function listaRodizio() {
       ${legenda('Tudo no rodízio')}
       <h3 id="rz-titulo" class="rz-titulo"><span class="rz-num" data-contar="${totalRodizio}">${totalRodizio}</span><span class="rz-txt">opções à mesa,<br>sem limite de rodadas.</span></h3>
     </header>
-    <div class="qe-dica" data-rv><p><strong>Quero Experimentar!</strong><span>Toque no + dos itens que você quer provar. A sua lista vira uma imagem com a marca do Yojiro, para mostrar na mesa.</span></p><button type="button" class="btn btn-preto" data-qe-abrir>Ver minha lista <b data-qe-n>0</b></button></div>
+    <div class="qe-dica" data-rv>
+      <div class="qe-dica-txt"><strong>Quero Experimentar!</strong><ol><li>Toque no <b>+</b> dos itens que quer provar</li><li>Revise a sua lista</li><li>Baixe a imagem e mostre na mesa</li></ol></div>
+      <button type="button" class="btn btn-preto" data-qe-abrir>Ver minha lista <b data-qe-n>0</b></button>
+    </div>
     <div class="abas" role="tablist" aria-label="Categorias do rodízio" data-rv>${abas}</div>
     <div class="paineis" data-rv style="--d:1">${paineis}</div>
     <p class="rz-nota" data-rv>Itens conforme o cardápio do rodízio. A disponibilidade pode variar no dia. Para ver bebidas, drinks e sobremesas à la carte, <a href="#cardapio">vá ao cardápio</a>.</p>
@@ -406,30 +409,38 @@ function secFaq() {
 
 function secExperimentar() {
   return `<button type="button" class="qe-barra" id="qe-barra" data-qe-abrir hidden aria-haspopup="dialog"><span>Quero Experimentar!</span><b data-qe-n>0</b></button>
+<p class="qe-toast" id="qe-toast" role="status" aria-live="polite"></p>
 <div class="qe-fundo" id="qe-fundo" hidden></div>
 <aside class="qe-painel" id="qe-painel" role="dialog" aria-modal="true" aria-labelledby="qe-titulo" hidden>
   <header class="qe-cab">
     <h2 id="qe-titulo">Quero Experimentar!</h2>
     <button type="button" class="qe-fechar" data-qe-fechar aria-label="Fechar a lista">${ico.fechar}</button>
   </header>
+  <div class="qe-abas" role="tablist" aria-label="Sua lista">
+    <button type="button" role="tab" id="qe-aba-lista" aria-controls="qe-v-lista" aria-selected="true">Lista <b data-qe-n>0</b></button>
+    <button type="button" role="tab" id="qe-aba-img" aria-controls="qe-v-img" aria-selected="false" tabindex="-1">Imagem</button>
+  </div>
   <div class="qe-corpo">
-    <p class="qe-intro">Marque o que você quer provar. A lista vira uma imagem com a marca do Yojiro: mostre na mesa e peça sem esquecer nada. Não é um pedido; valores e disponibilidade são confirmados no restaurante.</p>
-    <div class="campo qe-nome"><label for="qe-nome">Seu nome <small>(opcional, aparece na imagem)</small></label><input id="qe-nome" type="text" maxlength="30" autocomplete="given-name"></div>
-    <div id="qe-lista" class="qe-lista" aria-live="polite"></div>
-    <p class="qe-vazio" id="qe-vazio">Nenhum item ainda. Toque no <b>+</b> ao lado dos itens do rodízio ou do cardápio.</p>
-    <figure class="qe-previa" id="qe-previa" hidden><img alt="Prévia da imagem Quero Experimentar com os itens escolhidos" id="qe-previa-img"></figure>
+    <section id="qe-v-lista" role="tabpanel" aria-labelledby="qe-aba-lista">
+      <div class="campo qe-nome"><label for="qe-nome">Seu nome <small>(opcional, aparece na imagem)</small></label><input id="qe-nome" type="text" maxlength="30" autocomplete="given-name"></div>
+      <div id="qe-lista" class="qe-lista"></div>
+      <div class="qe-vazio" id="qe-vazio"><strong>Sua lista está vazia.</strong><span>Toque no <b>+</b> ao lado dos itens do rodízio ou do cardápio. A lista vira uma imagem com a marca do Yojiro para mostrar na mesa.</span><a class="btn btn-contorno-claro" href="#rodizio-itens" data-qe-fechar>Ver itens do rodízio</a></div>
+    </section>
+    <section id="qe-v-img" role="tabpanel" aria-labelledby="qe-aba-img" hidden>
+      <figure class="qe-previa" id="qe-previa"><img alt="Prévia da imagem Quero Experimentar com os itens escolhidos" id="qe-previa-img"></figure>
+      <p class="qe-previa-nota" id="qe-previa-nota">Assim a imagem vai sair. Não é um pedido: valores e disponibilidade são confirmados no restaurante.</p>
+    </section>
   </div>
   <footer class="qe-acoes">
     <div class="qe-acoes-lin">
       <button type="button" class="btn btn-verm" id="qe-png">Baixar imagem</button>
       <button type="button" class="btn btn-contorno-claro" id="qe-pdf">Baixar PDF</button>
-      <button type="button" class="btn btn-contorno-claro" id="qe-compartilhar" hidden>Compartilhar</button>
     </div>
     <div class="qe-acoes-lin">
+      <button type="button" class="btn btn-contorno-claro" id="qe-compartilhar" hidden>Compartilhar</button>
       <a class="btn btn-contorno-claro" href="#reservar" id="qe-reservar" data-qe-fechar>Levar para a reserva</a>
-      <button type="button" class="qe-limpar" id="qe-limpar">Limpar lista</button>
     </div>
-    <p class="qe-status" id="qe-status" role="status" aria-live="polite"></p>
+    <div class="qe-acoes-lin qe-acoes-fim"><p class="qe-status" id="qe-status" role="status" aria-live="polite"></p><button type="button" class="qe-limpar" id="qe-limpar">Limpar lista</button></div>
   </footer>
 </aside>`;
 }

@@ -9,17 +9,11 @@ Biblioteca 3D (licença MIT)
   Todos são feitos por geometria própria; nenhum modelo 3D externo foi usado.
 
 Imagens
-- Nenhuma foto é do Yojiro. As quatro abaixo são de bancos gratuitos e aparecem no site como "ilustrativa".
-  Os espaços sem foto (fachada, salão, equipe) aparecem como "foto pendente" até o dono enviar os arquivos. Veja o LEIA-ME.
-  - public/img/mesa-rodizio.webp (hero e galeria): Diego Pontes, Pexels, licença Pexels (uso livre).
+- Nenhuma foto é do Yojiro. A foto do topo do site é de banco gratuito e é ilustrativa:
+  - public/img/mesa-rodizio.webp: Diego Pontes, Pexels, licença Pexels (uso livre).
     https://www.pexels.com/photo/japanese-sushi-and-sashimi-on-wooden-tray-2323398/
-  - public/img/prato-exclusivo.webp: susu jang (@susustudio), Unsplash, Unsplash License.
-    https://unsplash.com/photos/two-pieces-of-sushi-on-a-plate-with-sauce-d4b1FjaLyaI
-  - public/img/drink.webp: Brett Wharton, Unsplash, Unsplash License.
-    https://unsplash.com/photos/cocktail-on-a-bar-drinks-in-the-background-Pq6omXyUpWA
-  - public/img/sobremesa.webp: May Lawrence (@masiemay), Unsplash, Unsplash License.
-    https://unsplash.com/photos/white-ceramic-bowl-with-chocolate-ice-cream-ouMkuASHIzI
-  Os arquivos foram redimensionados e convertidos para WebP.
+    O arquivo foi redimensionado e convertido para WebP.
+  Os demais espaços (fachada, salão, equipe, pratos, galeria) aparecem como "foto pendente" até o dono enviar os arquivos. Veja o LEIA-ME.
 - Quando entrar qualquer foto de banco gratuito (Unsplash, Pexels, Pixabay), anote aqui:
   autor, link da página e licença. Nunca apresente foto de banco como se fosse do Yojiro.
 - As fotos do Instagram e do Google só podem ser usadas com autorização do Yojiro.

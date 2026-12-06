@@ -93,14 +93,17 @@ contexto/           prompt original e prints de referência
 ```
 
 
-## Fotos de banco (dez/2026)
-Há 4 fotos de banco gratuito (Pexels e Unsplash) marcadas como "ilustrativa": hero, mesa de rodízio, prato exclusivo, drinks e sobremesas. Créditos em CREDITOS.md. Fachada, salão e equipe seguem como "foto pendente". Troque tudo por fotos reais do Yojiro assim que possível (src/dados.js, chaves `fotos` e `galeria`).
-
+## Foto de banco (dez/2026)
+Só a foto do topo do site é de banco gratuito (Pexels), marcada como ilustrativa nos créditos. Fachada, salão, equipe e pratos seguem como "foto pendente". Troque pela foto real do Yojiro em `src/dados.js` (`fotos.hero` e `galeria`).
 
 ## Quero Experimentar! (dez/2026)
 O cliente toca no + de cada item (rodízio e à la carte), monta a lista e baixa uma **imagem (PNG) ou PDF** com a marca do Yojiro, ou compartilha. A lista também entra na mensagem de reserva.
+- No painel: abas Lista e Imagem (prévia), quantidade por item (1 a 9), nome opcional, baixar PNG/PDF, compartilhar e levar para a reserva.
 - Código: `src/js/experimentar.js` (seleção, painel, canvas, PDF), botões gerados em `src/paginas.js` (`qeBtn`, `secExperimentar`), estilos no fim de `src/css/main.css`.
 - A lista fica só no aparelho do cliente (localStorage); nada vai a servidor. A imagem não mostra preços, porque os valores à la carte ainda estão [CONFIRMAR].
 - Itens vêm de `rodizioMenu` e `cardapio` em `src/dados.js`: ao trocar um item, o botão e a imagem acompanham.
 - Ainda não existe painel para o dono editar o cardápio: hoje a edição é em `src/dados.js` e novo deploy.
 - `whatsapp` em `src/dados.js` está vazio: a reserva gera a mensagem para copiar e o telefone para ligar. Preencher o número quando o restaurante confirmar.
+
+## Cache
+O build coloca `?v=<hash>` nas URLs de CSS e JS (`build.mjs`), para o navegador nunca misturar HTML novo com CSS/JS antigo. Sempre publique a pasta `dist/` inteira.
