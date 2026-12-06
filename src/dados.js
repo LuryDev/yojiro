@@ -80,7 +80,7 @@ export const dados = {
   },
 
   // ---------------------------------------------------------------- Rodízio ---
-  // Itens citados na bio do Instagram e nas avaliações. [CONFIRMAR quais bebidas ficam incluídas]
+  // Destaques citados na bio do Instagram e nas avaliações. [CONFIRMAR quais bebidas ficam incluídas]
   rodizio: [
     { t: 'Rodízio completo', d: 'Valor por pessoa, conforme o dia e o período.' },
     { t: 'Pratos exclusivos', d: 'Pratos da casa que acompanham o rodízio.' },
@@ -88,17 +88,107 @@ export const dados = {
     { t: 'Sobremesas à vontade', d: 'Incluídas no valor.' },
   ],
 
+  // O que entra no rodízio, por grupo. Fonte: arquivo CARDÁPIO.pdf enviado pelo dono do projeto (8 páginas).
+  // [CONFIRMAR] O PDF traz a marca "Shin-Gourmet Japanese Cuisine" e preços de rodízio diferentes dos do Yojiro
+  // (almoço R$ 89,90 / fim de semana e jantar R$ 119,90). Só os NOMES dos itens foram usados; os valores do site
+  // continuam sendo os de `valores`. Grafias mantidas como no PDF (ex.: "Jhou's", "Acelgamaki", "Missoshiro").
+  rodizioMenu: [
+    { id: 'frias', nome: 'Entradas frias', grupos: [{ itens: ['Carpaccio Salmão', 'Carpaccio Tilápia', 'Carpaccio Peixe Prego', 'Ceviche', 'Pedra de Sal', 'Tartar', 'Sunomono'] }] },
+    { id: 'temakis', nome: 'Temakis', grupos: [{ itens: ['Salmão', 'Atum', 'Peixe Prego', 'Tilápia', 'Skin', 'Salmão Grelhado', 'Salmão com Doritos', 'Temaki Empanado', 'Shimeji', 'Ovas', 'Califórnia', 'Kani'] }] },
+    { id: 'sashimis', nome: 'Sashimis', grupos: [{ itens: ['Salmão', 'Atum', 'Peixe Prego', 'Tilápia', 'Kani'] }] },
+    { id: 'sushis', nome: 'Sushis', grupos: [
+      { nome: 'Niguiris', itens: ['Salmão', 'Atum', 'Peixe Prego', 'Tilápia', 'Kani', 'Camarão'] },
+      { nome: 'Jhou’s', itens: ['Salmão', 'Geleia', 'Shimeji', 'Couve', 'Frito', 'Ebitem', 'Enrolado de Shimeji', 'Enrolado de Camarão'] },
+      { nome: 'Hossomakis', itens: ['Salmonmaki', 'Kappamaki', 'Kanimaki', 'Tekkamaki', 'Acelgamaki'] },
+      { nome: 'Makisushis', itens: ['Uramaki Salmão', 'Uramaki Filadélfia', 'Uramaki Skin', 'Uramaki Califórnia', 'Uramaki Ebitem'] },
+    ] },
+    { id: 'quentes', nome: 'Entradas quentes', grupos: [{ itens: ['Guioza', 'Harumaki de Queijo', 'Harumaki de Legumes', 'Lula à Dorê', 'Camarão Empanado', 'Camarão Recheado com catupiry', 'Chicken Katsu', 'Croquete Salmão', 'Robata de carne com queijo', 'Batata frita', 'Gohan', 'Missoshiro', 'Yakissoba misto'] }] },
+    { id: 'pratos', nome: 'Pratos quentes', grupos: [{ itens: ['Salmão Grelhado', 'Tilápia Grelhada', 'Shimeji', 'Picanha', 'Lula na Chapa', 'Camarão na Chapa', 'Frango na Chapa'] }] },
+    { id: 'doces', nome: 'Sobremesas', grupos: [
+      { nome: 'Incluídas no rodízio', itens: ['Banana com Chocolate', 'Banana com doce de Leite', 'Banana com Geleia', 'Harumaki de Chocolate', 'Harumaki de Doce de Leite'] },
+      { nome: 'Cortesia, por rodízio consumido', itens: ['Sorvete de Chocolate', 'Sorvete de Creme', 'Sorvete de Mamão Papaia'] },
+    ] },
+  ],
 
   // ---------------------------------------------------------------- Cardápio ---
-  // O cardápio hoje é um arquivo no Google Drive. [CONFIRMAR] envio do arquivo (PDF ou planilha).
-  // NÃO inventar pratos. Quando vier, preencha "itens": [{ nome, descricao }].
+  // À la carte: bebidas, drinks e sobremesas, com preços do CARDÁPIO.pdf. [CONFIRMAR] preços, nomes e quais
+  // bebidas já estão incluídas no rodízio (o PDF lista refrigerantes e sucos com preço). O PDF NÃO é oferecido
+  // para download no site porque leva a marca Shin-Gourmet e os valores de rodízio do outro restaurante.
+  // Correções de grafia feitas na transcrição: Royal Salute, Negroni, Martini, Moscow Mule, xarope, albumina, geleia. Demais nomes de drinks seguem o PDF.
+  // `precoGrupo`: um preço único para todo o grupo. `preco`: preço do item.
   cardapio: {
-    pdf: '', // ex.: '/cardapio-yojiro.pdf' (coloque o arquivo em public/)
+    pdf: '', // só preencha com um PDF que seja do Yojiro (ex.: '/cardapio-yojiro.pdf', arquivo em public/)
     categorias: [
-      { id: 'rodizio', nome: 'Rodízio completo', foto: 'cardapio-rodizio', itens: [] },
-      { id: 'exclusivos', nome: 'Pratos exclusivos', foto: 'cardapio-exclusivos', itens: [] },
-      { id: 'bebidas', nome: 'Bebidas', foto: 'cardapio-bebidas', itens: [] },
-      { id: 'sobremesas', nome: 'Sobremesas', foto: 'cardapio-sobremesas', itens: [] },
+      { id: 'bebidas', nome: 'Bebidas', foto: 'cardapio-bebidas', grupos: [
+        { nome: 'Refrigerantes e águas', itens: [
+          { nome: 'Refrigerantes lata', preco: 8.7 }, { nome: 'H2OH! Limão', preco: 10.1 }, { nome: 'H2OH! Limoneto', preco: 10.1 },
+          { nome: 'Schweppes Citrus', preco: 8.3 }, { nome: 'Água sem gás', preco: 7.2 }, { nome: 'Água com gás', preco: 7.6 } ] },
+        { nome: 'Sucos naturais', precoGrupo: 10.49, itens: ['Laranja', 'Abacaxi', 'Melancia', 'Limão', 'Maracujá', 'Morango', 'Kiwi'].map((nome) => ({ nome })) },
+        { nome: 'Sucos com água de coco', precoGrupo: 13.9, itens: ['Abacaxi', 'Melancia', 'Limão', 'Morango', 'Lichia'].map((nome) => ({ nome: nome + ' com água de coco' })) },
+        { nome: 'Sucos especiais', precoGrupo: 14.9, itens: ['Limonada Suíça', 'Suco Babaloo', 'Suco Melancia Limoneto'].map((nome) => ({ nome })) },
+        { nome: 'Long neck', itens: [
+          { nome: 'Heineken', preco: 12.3 }, { nome: 'Heineken Zero', preco: 12.3 }, { nome: 'Stella Artois', preco: 12.3 },
+          { nome: 'Corona', preco: 13.9 }, { nome: 'Budweiser', preco: 12.3 } ] },
+        { nome: 'Cervejas 600 ml', itens: [{ nome: 'Original', preco: 16.9 }, { nome: 'Heineken', preco: 19.9 }] },
+        { nome: 'Saquês', itens: [{ nome: 'Dose nacional', preco: 24.9 }, { nome: 'Garrafa nacional', preco: 82.9 }] },
+        { nome: 'Coquetéis', itens: [
+          { nome: 'Caipirinhas', preco: 26.9 }, { nome: 'Caipirinha de cerveja', preco: 28.9 }, { nome: 'Caipiroska Smirnoff', preco: 32.9 },
+          { nome: 'Caipiroska Absolut', preco: 34.9 }, { nome: 'Saquerinha', preco: 29.9 } ] },
+        { nome: 'Destilados (dose)', itens: [
+          { nome: 'Whisky 8 anos', preco: 25.9 }, { nome: 'Whisky 12 anos', preco: 29.9 }, { nome: 'Whisky Green Label 15 anos', preco: 36.9 },
+          { nome: 'Whisky 18 anos', preco: 41.9 }, { nome: 'Royal Salute', preco: 110.9 }, { nome: 'Whisky Blue Label', preco: 105.9 },
+          { nome: 'Sagatiba', preco: 22.9 }, { nome: 'Smirnoff', preco: 23.9 }, { nome: 'Absolut', preco: 27.9 }, { nome: 'Licor 43', preco: 29.9 } ] },
+      ] },
+      { id: 'drinks', nome: 'Drinks', foto: 'cardapio-drinks', grupos: [
+        { nome: 'Clássicos e da casa', itens: [
+          { nome: 'Marguerita', descricao: 'Tequila, limão, curaçau blue', preco: 28.9 },
+          { nome: 'Pinacolada', descricao: 'Bacardi, abacaxi, leite de coco, leite condensado', preco: 26.9 },
+          { nome: 'Mojito', descricao: 'Bacardi, hortelã, limão, água com gás', preco: 26.9 },
+          { nome: 'Sangria', descricao: 'Vinho, frutas, soda', preco: 25.9 },
+          { nome: 'Negroni', descricao: 'Gin, Campari, Martini', preco: 29.9 },
+          { nome: 'Amor e Amora', descricao: 'Bacardi, frutas vermelhas, soda, espuma de gengibre', preco: 26.9 },
+          { nome: 'Coquetel de Frutas', descricao: 'Frutas da preferência, leite condensado, laranja', preco: 25.9 },
+          { nome: 'Sex on the Beach', descricao: 'Bacardi, laranja, pêssego, groselha', preco: 26.9 },
+          { nome: 'The Bland', descricao: 'Bacardi, abacaxi, maracujá, albumina, gengibre', preco: 29.9 },
+          { nome: 'Moscow Mule', descricao: 'Vodka, xarope de gengibre, espuma de gengibre', preco: 29.9 },
+        ] },
+        { nome: 'Gins', itens: [
+          { nome: 'Gin Tropical', descricao: 'Gin, laranja, limão siciliano, Red Bull tropical', preco: 34.99 },
+          { nome: 'Tangerina Gin', descricao: 'Gin, tangerina, tônica, capim-santo', preco: 34.99 },
+          { nome: 'Gin Especial Cheff', descricao: 'Gin, kiwi, maçã verde, espuma de gengibre', preco: 34.99 },
+          { nome: 'Shory', descricao: 'Gin, xarope de morango, xarope de orzata, limão siciliano, espuma de carvão ativado, morango em rodelas, tomilho', preco: 34.99 },
+          { nome: 'Amarena Gin', descricao: 'Gin, xarope de cereja amarena, tônica, espuma cítrica, amarena frutto', preco: 34.99 },
+          { nome: 'Apple Gin', descricao: 'Gin, xarope de maçã verde, tônica', preco: 34.99 },
+          { nome: 'Energy Mellon', descricao: 'Gin, xarope de melância, Red Bull, siciliano frutto, hortelã', preco: 34.99 },
+          { nome: 'Santory Gin', descricao: 'Gin, xarope de maçã verde, xarope tropical blue, tônica, espuma cítrica', preco: 34.99 },
+          { nome: 'Sweet Gin', descricao: 'Gin, xarope, morango em pedaços, tônica, espuma cítrica', preco: 34.99 },
+          { nome: 'Tangergin', descricao: 'Gin, xarope de tangerina, tônica, laranja frutto, hortelã, mix sour, gengibre', preco: 34.99 },
+          { nome: 'Tropical Chef', descricao: 'Gin, xarope de maracujá, tropical blue, Red Bull, laranja frutto, hortelã', preco: 34.99 },
+          { nome: 'Passion Gin', descricao: 'Gin, xarope de maracujá, tônica, espuma cítrica, sementes de mar', preco: 34.99 },
+        ] },
+        { nome: 'Autorais da casa', itens: [
+          { nome: 'Coquetel Shin', descricao: 'Vodka, xarope de coco, xarope de maracujá, espuma de carvão ativado, coco ralado', preco: 29.9 },
+          { nome: 'Chef Koehler', descricao: 'Bourbon, licor 43, cranberry, limão siciliano, albumina', preco: 29.9 },
+          { nome: 'Coehler Mule', descricao: 'Vodka vanilla, mix sour, gengibre, espuma cítrica autoral, limão siciliano desidratado', preco: 29.9 },
+          { nome: 'Tayo', descricao: 'Vodka, xarope de manga, xarope de abacaxi, suco de limão, amarena frutto, albumina', preco: 29.9 },
+          { nome: 'Furawazu', descricao: 'Rum ouro, xarope de bagas, xarope de pêssego, licor peach tree, albumina', preco: 27.99 },
+          { nome: 'Kami', descricao: 'Vodka, xarope de melão, xarope tropical blue, suco de limão, água gaseificada, hortelã, espuma cítrica', preco: 27.9 },
+          { nome: 'Wisky Affter', descricao: 'Whisky, xarope de gengibre, limoncello, albumina, glicose', preco: 34.9 },
+        ] },
+        { nome: 'Sem álcool', itens: [
+          { nome: 'Napolitã', descricao: 'Maçã, soda marítimo, xarope especial mix', preco: 16.9 },
+          { nome: 'Grem Soud', descricao: 'Soda marítimo, limão, xarope de maçã verde', preco: 16.9 },
+          { nome: 'Amor mais amora', descricao: 'Xarope de frutas vermelhas, limoncello, soda marítimo, espuma de gengibre', preco: 16.9 },
+          { nome: 'Soda Italiana', descricao: 'Água com gás, especiarias, xarope frutado (sabores a consultar)', preco: 13.9 },
+        ] },
+      ] },
+      { id: 'sobremesas', nome: 'Sobremesas', foto: 'cardapio-sobremesas', grupos: [
+        { nome: 'À la carte', itens: [
+          { nome: 'Petit Gâteau', preco: 26.9 }, { nome: 'Grand Gâteau', preco: 29.9 }, { nome: 'Taça de Nutella', preco: 33.3 },
+          { nome: 'Creme de Papaia', preco: 26.9 }, { nome: 'Banana Flambada', preco: 29.9 }, { nome: 'Serenna', preco: 29.9 },
+          { nome: 'Especial Shin', preco: 32.9 }, { nome: 'Tempurá de Sorvete', preco: 24.9 }, { nome: 'Frutas Flambadas', preco: 23.9 },
+          { nome: 'Sorvete alcoólico', preco: 14.9 }, { nome: 'Café', preco: 4.9 } ] },
+      ] },
     ],
   },
 
@@ -142,9 +232,8 @@ export const dados = {
   // Sem foto = espaço marcado "foto pendente". Preencha com '/img/arquivo.webp' (arquivos em public/img/).
   fotos: {
     hero: '',
-    'cardapio-rodizio': '',
-    'cardapio-exclusivos': '',
     'cardapio-bebidas': '',
+    'cardapio-drinks': '',
     'cardapio-sobremesas': '',
   },
   galeria: [
@@ -181,7 +270,7 @@ export const dados = {
     'Se bariátricos (20%) e aniversariante (pétit gateau) continuam valendo',
     'Horários atuais e lista/horário de feriados',
     'Número do WhatsApp para reservas e e-mail',
-    'Arquivo do cardápio (PDF), logo em arquivo e fotos reais com autorização',
+    'CARDÁPIO.pdf enviado é do "Shin-Gourmet" (logo, preços de rodízio e nome "Especial Shin" diferentes): confirmar que o cardápio é mesmo do Yojiro, os preços à la carte e quais bebidas entram no rodízio. Pedir também o PDF do Yojiro, a logo e fotos reais com autorização',
     'Manobrista/estacionamento, acessibilidade, grupos e eventos',
     'Autorização para as avaliações e quem registra o domínio',
     'Conferir com quem lê japonês: 寿司 e 食べ放題',

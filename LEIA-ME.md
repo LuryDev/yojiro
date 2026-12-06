@@ -9,7 +9,7 @@ O site ainda não tem fotos do Yojiro nem algumas informações que só o restau
 - Valores atuais: os de `valores.faixas` vieram de um story do Instagram de ago/2026. Confirme também as regras kids, o desconto de bariátricos (20%) e quais bebidas estão incluídas.
 - Horários e feriados (a lista de `feriados` usa o horário de domingo).
 - Número de WhatsApp para reservas e e-mail. Enquanto `whatsapp` estiver vazio, o formulário gera uma mensagem para copiar e há botão de ligar para (13) 3395-5244.
-- Cardápio: o arquivo em PDF (`cardapio.pdf`) e os itens de cada categoria. Enquanto os itens estiverem vazios, aparece um aviso orientando a ligar.
+- Cardápio: os itens vieram do `CARDÁPIO.pdf` enviado, que leva a marca **Shin-Gourmet** e valores de rodízio diferentes dos do Yojiro. Confirme que é mesmo o cardápio do Yojiro, os preços à la carte e quais bebidas entram no rodízio. O PDF não é oferecido para download (`cardapio.pdf` vazio).
 - Logo em arquivo e fotos reais com autorização.
 - Manobrista/estacionamento, grupos e eventos (estão comentados em `bomSaber`).
 - Autorização para usar os trechos das avaliações.
@@ -37,7 +37,8 @@ Para ver os objetos 3D em um aparelho que o site considera fraco (poucos núcleo
 | Faixa de aviso no topo | `aviso.texto` (vazio esconde a faixa) |
 | Nota e total de avaliações | `google.nota`, `google.avaliacoes`, `google.atualizadoEm` |
 | Valores do rodízio, kids e bariátricos | `valores` (a calculadora usa esses números) |
-| Cardápio e PDF | `cardapio.pdf`, `cardapio.categorias[].itens` (`{ nome, descricao }`) |
+| O que entra no rodízio | `rodizioMenu` (grupos e itens; a contagem "76 opções" é calculada) |
+| Cardápio à la carte | `cardapio.categorias[].grupos[].itens` (`{ nome, descricao, preco }`, ou `precoGrupo` no grupo); PDF em `cardapio.pdf` |
 | Avaliações em texto | `avaliacoes` |
 | Perguntas frequentes | `faq` (`{tel}` vira o telefone) |
 | Google Tag Manager e Pixel | `medicao.gtm`, `medicao.pixelFacebook` |

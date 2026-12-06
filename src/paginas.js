@@ -9,6 +9,8 @@ const tel = D.telefone;
 const end = D.endereco;
 const subst = (s) => s.replace(/\{tel\}/g, tel.exibir);
 const enderecoLinha = `${end.rua}, ${end.bairro}, ${end.cidade} - ${end.uf}, CEP ${end.cep}`;
+const totalRodizio = D.rodizioMenu.reduce((n, c) => n + c.grupos.reduce((m, g) => m + g.itens.length, 0), 0);
+const menorPreco = Math.min(...D.valores.faixas.map((f) => f.preco));
 const waLink = (texto = '') => (D.whatsapp ? `https://wa.me/${D.whatsapp}${texto ? '?text=' + encodeURIComponent(texto) : ''}` : '');
 
 const linhas = (arr, cls = '') =>
@@ -47,7 +49,6 @@ function dadosCliente() {
     whatsapp: D.whatsapp, telefone: tel.exibir, telHref: tel.tel,
     horarios: D.horarios, feriados: D.feriados,
     valores: D.valores, reserva: D.reserva,
-    cardapio: D.cardapio.categorias.map((c) => ({ id: c.id, nome: c.nome, itens: c.itens })),
     galeria: D.galeria.map((g) => ({ src: g.src, alt: g.alt, legenda: g.legenda })),
     medicao: D.medicao, nota: D.google.nota, totalAvaliacoes: D.google.avaliacoes,
   };
@@ -132,14 +133,42 @@ function secHero() {
       <span class="ln ln-c" style="--i:2"><span>em São Vicente.</span></span>
     </h1>
     <p class="hero-apoio" data-rv style="--d:3">Bebidas e sobremesas à vontade.</p>
-    <p class="hero-acoes" data-rv style="--d:4"><a class="btn btn-verm btn-grande" href="#reservar">Reservar mesa</a><a class="link-texto" href="#valores">Ver valores</a></p>
+    <ul class="hero-chips" data-rv style="--d:4"><li><strong>${totalRodizio}</strong> opções no rodízio</li><li>A partir de <strong>${brl(menorPreco)}</strong></li></ul>
+    <p class="hero-acoes" data-rv style="--d:5"><a class="btn btn-verm btn-grande" href="#reservar">Reservar mesa</a><a class="link-texto" href="#rodizio-itens">O que entra no rodízio</a><a class="link-texto" href="#valores">Ver valores</a></p>
   </div>
-  <div class="hero-faixa" data-rv style="--d:5">
+  <div class="hero-faixa" data-rv style="--d:6">
     <a href="#avaliacoes" class="hero-nota"><strong>${fmtNota(D.google.nota)}</strong> no Google, ${fmtInt(D.google.avaliacoes)} avaliações</a>
     <span class="status status-hero" data-status><span class="status-ponto" aria-hidden="true"></span><span data-status-texto>Veja os horários</span></span>
     <span class="hero-bairro">${esc(end.bairro)}</span>
   </div>
 </section>`;
+}
+
+function secFaixa() {
+  const nomes = ['Carpaccio', 'Ceviche', 'Temaki', 'Sashimi', 'Niguiri', 'Uramaki', 'Guioza', 'Yakissoba', 'Harumaki', 'Chicken Katsu', 'Camarão na Chapa', 'Picanha', 'Sorvete'];
+  const trilho = [...nomes, ...nomes].map((n) => `<li>${esc(n)}<i aria-hidden="true"></i></li>`).join('');
+  return `<div class="faixa escuro" aria-hidden="true"><ul class="faixa-trilho">${trilho}</ul></div>`;
+}
+
+function listaRodizio() {
+  const abas = D.rodizioMenu.map((c, i) => {
+    const n = c.grupos.reduce((m, g) => m + g.itens.length, 0);
+    return `<button type="button" class="aba" role="tab" id="aba-${c.id}" aria-controls="painel-${c.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span>${esc(c.nome)}</span><small>${n}</small></button>`;
+  }).join('');
+  const paineis = D.rodizioMenu.map((c, i) => {
+    let k = 0;
+    const grupos = c.grupos.map((g) => `<div class="rz-grupo">${g.nome ? `<h4 class="rz-grupo-nome">${esc(g.nome)}</h4>` : ''}<ul class="rz-itens">${g.itens.map((it) => `<li style="--i:${k++}">${esc(it)}</li>`).join('')}</ul></div>`).join('');
+    return `<div class="painel" role="tabpanel" id="painel-${c.id}" aria-labelledby="aba-${c.id}" data-painel="${i}"><h3 class="painel-titulo">${esc(c.nome)}</h3>${grupos}</div>`;
+  }).join('');
+  return `<div class="rodizio-itens" id="rodizio-itens" aria-labelledby="rz-titulo">
+    <header class="rz-cab">
+      ${legenda('Tudo no rodízio')}
+      <h3 id="rz-titulo" class="rz-titulo"><span class="rz-num" data-contar="${totalRodizio}">${totalRodizio}</span><span class="rz-txt">opções à mesa,<br>sem limite de rodadas.</span></h3>
+    </header>
+    <div class="abas" role="tablist" aria-label="Categorias do rodízio" data-rv>${abas}</div>
+    <div class="paineis" data-rv style="--d:1">${paineis}</div>
+    <p class="rz-nota" data-rv>Itens conforme o cardápio do rodízio. A disponibilidade pode variar no dia. Para ver bebidas, drinks e sobremesas à la carte, <a href="#cardapio">vá ao cardápio</a>.</p>
+  </div>`;
 }
 
 function secRodizio() {
@@ -152,8 +181,10 @@ function secRodizio() {
     <ul class="incluso">
       ${D.rodizio.map((r, i) => `<li data-rv style="--d:${i}"><span class="incluso-t">${esc(r.t)}</span><span class="incluso-d">${esc(r.d)}</span></li>`).join('')}
     </ul>
+    <p class="rodizio-acoes" data-rv><a class="btn btn-preto" href="#valores">Ver valores</a><a class="btn btn-contorno-escuro" href="#reservar">Reservar mesa</a></p>
   </div>
   <div class="rodizio-cena" aria-hidden="true"><img class="cena-fallback" src="/img/cena-hashi.webp" alt="" width="547" height="883"><canvas class="hashi-canvas" width="10" height="10"></canvas></div>
+  ${listaRodizio()}
 </section>`;
 }
 
@@ -199,7 +230,14 @@ function secValores() {
 
 function secCardapio() {
   const cats = D.cardapio.categorias;
-  const total = cats.reduce((n, c) => n + c.itens.length, 0);
+  const total = cats.reduce((n, c) => n + c.grupos.reduce((m, g) => m + g.itens.length, 0), 0);
+  const grupoHtml = (g, cat) => {
+    const itens = g.itens.map((it, i) => {
+      const preco = it.preco != null ? `<em class="item-preco">${brl(it.preco)}</em>` : '';
+      return `<li style="--i:${i}" data-busca="${esc((it.nome + ' ' + (it.descricao || '') + ' ' + g.nome + ' ' + cat.nome).toLowerCase())}"><strong>${esc(it.nome)}</strong>${it.descricao ? `<span>${esc(it.descricao)}</span>` : ''}${preco}</li>`;
+    }).join('');
+    return `<div class="grupo"><h4 class="grupo-nome"><span>${esc(g.nome)}</span>${g.precoGrupo != null ? `<em class="grupo-preco">${brl(g.precoGrupo)} cada</em>` : ''}</h4><ul class="itens">${itens}</ul></div>`;
+  };
   return `<section class="cardapio papel" id="cardapio" aria-labelledby="cardapio-titulo">
   <div class="cardapio-palco escuro" aria-hidden="true">
     <div class="palco-fotos">${cats.map((c, i) => foto(c.foto, c.nome, { cls: `palco-foto ${i === 0 ? 'ativa' : ''}`, rotulo: c.nome })).join('')}</div>
@@ -207,20 +245,22 @@ function secCardapio() {
     <p class="palco-rotulo" data-palco-rotulo>${esc(cats[0].nome)}</p>
   </div>
   <div class="cardapio-txt">
-    ${legenda('Cardápio')}
-    <h2 id="cardapio-titulo" class="h2">${linhas(['O que vem', 'à mesa.'])}</h2>
+    ${legenda('Cardápio à la carte')}
+    <h2 id="cardapio-titulo" class="h2">${linhas(['À la', 'carte.'])}</h2>
+    <p class="cardapio-lead" data-rv>O rodízio tem a sua lista completa <a href="#rodizio-itens">logo acima</a>. Aqui está o que se pede à parte. Confirme com a equipe quais bebidas já estão incluídas no seu rodízio.</p>
     <div class="cardapio-ferr" data-rv>
-      <label class="busca"><span class="sr-only">Buscar no cardápio</span>${ico.busca}<input type="search" id="busca" placeholder="Buscar no cardápio" ${total ? '' : 'disabled'} autocomplete="off"></label>
+      <label class="busca"><span class="sr-only">Buscar no cardápio</span>${ico.busca}<input type="search" id="busca" placeholder="Buscar: gin, suco, petit gâteau..." ${total ? '' : 'disabled'} autocomplete="off"></label>
       ${D.cardapio.pdf ? `<a class="btn btn-contorno-escuro" href="${esc(D.cardapio.pdf)}" download>Baixar cardápio em PDF</a>` : ''}
     </div>
     <ul class="cat-lista" id="cat-lista">
       ${cats.map((c, i) => `<li class="cat ${i === 0 ? 'ativa' : ''}" data-cat="${i}">
         <h3 class="cat-nome">${esc(c.nome)}</h3>
-        ${c.itens.length ? `<ul class="itens">${c.itens.map((it) => `<li data-busca="${esc((it.nome + ' ' + (it.descricao || '')).toLowerCase())}"><strong>${esc(it.nome)}</strong>${it.descricao ? `<span>${esc(it.descricao)}</span>` : ''}</li>`).join('')}</ul>` : ''}
+        ${c.grupos.map((g) => grupoHtml(g, c)).join('')}
       </li>`).join('')}
     </ul>
     <p class="cardapio-aviso" id="cardapio-aviso" ${total ? 'hidden' : ''}>O cardápio completo está sendo atualizado. Pergunte no salão ou ligue para <a href="tel:${tel.tel}">${esc(tel.exibir)}</a>.</p>
     <p class="cardapio-aviso" id="busca-vazia" hidden>Nenhum item encontrado para essa busca.</p>
+    <p class="cardapio-nota">Preços do cardápio impresso, sujeitos a alteração.</p>
   </div>
 </section>`;
 }
@@ -365,7 +405,7 @@ function secRodape() {
     <div><h3>Contato</h3><p><a href="tel:${tel.tel}">${esc(tel.exibir)}</a>${D.email ? `<br><a href="mailto:${esc(D.email)}">${esc(D.email)}</a>` : ''}</p>
       <p class="redes"><a href="https://www.instagram.com/${D.instagram.usuario}/" target="_blank" rel="noopener" aria-label="Instagram do Yojiro, ${D.instagram.seguidores} seguidores">${ico.ig}</a></p></div>
     <div><h3>Endereço</h3><p>${esc(end.rua)}<br>${esc(end.bairro)}, ${esc(end.cidade)} - ${esc(end.uf)}<br>CEP ${esc(end.cep)}</p></div>
-    <div><h3>Navegue</h3><ul class="rodape-nav"><li><a href="#rodizio">Rodízio</a></li><li><a href="#valores">Valores</a></li><li><a href="#cardapio">Cardápio</a></li><li><a href="#ambiente">Ambiente</a></li><li><a href="#horarios">Horários</a></li><li><a href="#onde">Onde estamos</a></li>${D.cardapio.pdf ? `<li><a href="${esc(D.cardapio.pdf)}" download>Cardápio em PDF</a></li>` : ''}</ul></div>
+    <div><h3>Navegue</h3><ul class="rodape-nav"><li><a href="#rodizio">Rodízio</a></li><li><a href="#rodizio-itens">O que entra no rodízio</a></li><li><a href="#valores">Valores</a></li><li><a href="#cardapio">Cardápio</a></li><li><a href="#ambiente">Ambiente</a></li><li><a href="#horarios">Horários</a></li><li><a href="#onde">Onde estamos</a></li>${D.cardapio.pdf ? `<li><a href="${esc(D.cardapio.pdf)}" download>Cardápio em PDF</a></li>` : ''}</ul></div>
   </div>
   <div class="rodape-fim"><p>© ${new Date().getFullYear()} ${esc(D.nome)}. Todos os direitos reservados.</p><p><a href="/privacidade.html">Política de privacidade</a><a href="/CREDITOS.txt">Créditos de imagem</a></p></div>
 </footer>
@@ -386,6 +426,7 @@ ${secAviso()}
 ${secTopo()}
 <main id="conteudo">
 ${secHero()}
+${secFaixa()}
 ${secRodizio()}
 ${secValores()}
 ${secCardapio()}

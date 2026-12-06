@@ -266,13 +266,42 @@
     busca.addEventListener('input', () => {
       const q = busca.value.trim().toLowerCase(); let achou = 0;
       cats.forEach((c) => {
-        const itens = $$('.itens li', c); if (!itens.length) { c.hidden = !!q; return; }
-        let n = 0; itens.forEach((li) => { const ok = !q || li.dataset.busca.includes(q); li.hidden = !ok; if (ok) n++; });
+        let n = 0;
+        $$('.grupo', c).forEach((gr) => {
+          let ng = 0;
+          $$('.itens li', gr).forEach((li) => { const ok = !q || li.dataset.busca.includes(q); li.hidden = !ok; if (ok) ng++; });
+          gr.hidden = ng === 0; n += ng;
+        });
         c.hidden = n === 0; achou += n;
       });
       vazia.hidden = !q || achou > 0;
       if (palco) palco.classList.toggle('busca', !!q);
     });
+  }
+
+  /* ------------------------------------------------------------ Rodízio: abas por categoria */
+  const abas = $$('.aba'); const paineis = $$('.painel');
+  if (abas.length && paineis.length) {
+    const barra = $('.abas');
+    const ir = (i, foco) => {
+      abas.forEach((a, k) => { const on = k === i; a.setAttribute('aria-selected', String(on)); a.tabIndex = on ? 0 : -1; });
+      paineis.forEach((p, k) => { p.hidden = k !== i; });
+      const a = abas[i];
+      if (foco) a.focus();
+      if (barra) barra.scrollTo({ left: Math.max(0, a.offsetLeft - 20), behavior: reduzido ? 'auto' : 'smooth' });
+    };
+    abas.forEach((a, i) => {
+      a.addEventListener('click', () => ir(i));
+      a.addEventListener('keydown', (e) => {
+        const n = abas.length; let alvo = null;
+        if (e.key === 'ArrowRight') alvo = (i + 1) % n;
+        else if (e.key === 'ArrowLeft') alvo = (i - 1 + n) % n;
+        else if (e.key === 'Home') alvo = 0;
+        else if (e.key === 'End') alvo = n - 1;
+        if (alvo != null) { e.preventDefault(); ir(alvo, true); }
+      });
+    });
+    ir(0);
   }
 
   /* ------------------------------------------------------------ Galeria */

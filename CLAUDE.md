@@ -46,3 +46,9 @@ npm run dev        # build + serve em http://localhost:4173  (use ?3d=1 para for
 - As imagens `public/img/cena-*.webp` são renderizações transparentes das cenas 3D usadas como fallback; se mudar uma cena, regenere (captura com Playwright e WebGL via SwiftShader: `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`).
 - Armadilhas já resolvidas: IntersectionObserver zera alvos com `clip-path` total (observe o pai); `backdrop-filter` cria bloco de contenção para filhos `position: fixed` (o menu mobile quebra); text-stroke em fonte variável mostra contornos sobrepostos; o ambiente do teste reporta 2 núcleos, então o 3D só liga com `?3d=1`.
 - Commits terminam com as linhas de atribuição pedidas pelo ambiente. Nunca use rede fora dos gerenciadores de pacote e do GitHub.
+
+## Atualização (dez/2026)
+
+- Objetos 3D refeitos sem formas de caixa (prato redondo com dois nigiri, hashi sobre seixo, bandeja oval, chōchin). As imagens `public/img/cena-*.webp` foram regeneradas; se mudar `cena3d.js`, regenere (página de teste que importa `dist/js/cena3d.js`, canvas transparente, Playwright com SwiftShader).
+- Rodízio em destaque: faixa de itens, contador, abas por categoria (`rodizioMenu`). Cardápio agora é à la carte (bebidas, drinks, sobremesas) com preços.
+- `CARDÁPIO.pdf` do usuário é do Shin-Gourmet (outra marca, preços de rodízio diferentes): itens usados, valores do site mantidos, tudo marcado [CONFIRMAR].
