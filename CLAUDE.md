@@ -52,3 +52,12 @@ npm run dev        # build + serve em http://localhost:4173  (use ?3d=1 para for
 - Objetos 3D refeitos sem formas de caixa (prato redondo com dois nigiri, hashi sobre seixo, bandeja oval, chōchin). As imagens `public/img/cena-*.webp` foram regeneradas; se mudar `cena3d.js`, regenere (página de teste que importa `dist/js/cena3d.js`, canvas transparente, Playwright com SwiftShader).
 - Rodízio em destaque: faixa de itens, contador, abas por categoria (`rodizioMenu`). Cardápio agora é à la carte (bebidas, drinks, sobremesas) com preços.
 - `CARDÁPIO.pdf` do usuário é do Shin-Gourmet (outra marca, preços de rodízio diferentes): itens usados, valores do site mantidos, tudo marcado [CONFIRMAR].
+
+
+## Quero Experimentar! (dez/2026)
+O cliente toca no + de cada item (rodízio e à la carte), monta a lista e baixa uma **imagem (PNG) ou PDF** com a marca do Yojiro, ou compartilha. A lista também entra na mensagem de reserva.
+- Código: `src/js/experimentar.js` (seleção, painel, canvas, PDF), botões gerados em `src/paginas.js` (`qeBtn`, `secExperimentar`), estilos no fim de `src/css/main.css`.
+- A lista fica só no aparelho do cliente (localStorage); nada vai a servidor. A imagem não mostra preços, porque os valores à la carte ainda estão [CONFIRMAR].
+- Itens vêm de `rodizioMenu` e `cardapio` em `src/dados.js`: ao trocar um item, o botão e a imagem acompanham.
+- Ainda não existe painel para o dono editar o cardápio: hoje a edição é em `src/dados.js` e novo deploy.
+- `whatsapp` em `src/dados.js` está vazio: a reserva gera a mensagem para copiar e o telefone para ligar. Preencher o número quando o restaurante confirmar.

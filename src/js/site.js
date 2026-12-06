@@ -234,6 +234,7 @@
       ];
       const obs = $('#f-obs').value.trim(); if (obs) linhas.push(`Observação: ${obs}`);
       if (anexo) linhas.push(`Estimativa do site: ${brl(anexo.total)}`);
+      const qe = window.yojiroQE?.texto?.(); if (qe) linhas.push(qe);
       linhas.push('Aguardo a confirmação, obrigado!');
       const texto = linhas.join('\n');
       if (D.whatsapp) { window.open(`https://wa.me/${D.whatsapp}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener'); return; }
@@ -255,6 +256,7 @@
     const ativar = (i) => {
       cats.forEach((c, k) => c.classList.toggle('ativa', k === i));
       fotos.forEach((f, k) => f.classList.toggle('ativa', k === i));
+      if (palco && fotos[i]) palco.classList.toggle('com-foto', !fotos[i].classList.contains('ph'));
       if (rot) rot.textContent = $('.cat-nome', cats[i]).textContent;
     };
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) ativar(cats.indexOf(e.target)); }), { rootMargin: '-42% 0px -48% 0px' });

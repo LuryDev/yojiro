@@ -231,17 +231,17 @@ export const dados = {
   // ---------------------------------------------------------------- Imagens ---
   // Sem foto = espaço marcado "foto pendente". Preencha com '/img/arquivo.webp' (arquivos em public/img/).
   fotos: {
-    hero: '',
+    hero: '/img/mesa-rodizio.webp', // foto de banco (ilustrativa), ver CREDITOS.md
     'cardapio-bebidas': '',
-    'cardapio-drinks': '',
-    'cardapio-sobremesas': '',
+    'cardapio-drinks': '/img/drink.webp', // foto de banco (ilustrativa)
+    'cardapio-sobremesas': '/img/sobremesa.webp', // foto de banco (ilustrativa)
   },
   galeria: [
     { src: '', alt: 'Fachada do Yojiro de dia', legenda: 'Fachada', forma: 'alta' },
     { src: '', alt: 'Salão do Yojiro', legenda: 'Salão', forma: 'larga' },
-    { src: '', alt: 'Mesa de rodízio', legenda: 'Mesa de rodízio', forma: 'media' },
-    { src: '', alt: 'Prato exclusivo da casa', legenda: 'Prato exclusivo', forma: 'alta' },
-    { src: '', alt: 'Sobremesa', legenda: 'Sobremesa', forma: 'media' },
+    { src: '/img/mesa-rodizio.webp', alt: 'Foto ilustrativa de banco de imagens: tábua redonda de madeira com sushis, makis e hashi vermelho sobre fundo escuro', legenda: 'Mesa de rodízio (ilustrativa)', forma: 'media' },
+    { src: '/img/prato-exclusivo.webp', alt: 'Foto ilustrativa de banco de imagens: dois sushis com tartare de peixe e cebolinha em prato branco', legenda: 'Prato exclusivo (ilustrativa)', forma: 'alta' },
+    { src: '/img/sobremesa.webp', alt: 'Foto ilustrativa de banco de imagens: mini bolos de chocolate em um suporte branco', legenda: 'Sobremesa (ilustrativa)', forma: 'media' },
     { src: '', alt: 'Equipe do Yojiro', legenda: 'Equipe', forma: 'larga' },
   ],
 
@@ -270,6 +270,7 @@ export const dados = {
     'Se bariátricos (20%) e aniversariante (pétit gateau) continuam valendo',
     'Horários atuais e lista/horário de feriados',
     'Número do WhatsApp para reservas e e-mail',
+    'Fotos de banco (Unsplash e Pexels) estão no site como ilustrativas: trocar por fotos reais do Yojiro, principalmente fachada, salão e equipe',
     'CARDÁPIO.pdf enviado é do "Shin-Gourmet" (logo, preços de rodízio e nome "Especial Shin" diferentes): confirmar que o cardápio é mesmo do Yojiro, os preços à la carte e quais bebidas entram no rodízio. Pedir também o PDF do Yojiro, a logo e fotos reais com autorização',
     'Manobrista/estacionamento, acessibilidade, grupos e eventos',
     'Autorização para as avaliações e quem registra o domínio',

@@ -13,6 +13,11 @@ const totalRodizio = D.rodizioMenu.reduce((n, c) => n + c.grupos.reduce((m, g) =
 const menorPreco = Math.min(...D.valores.faixas.map((f) => f.preco));
 const waLink = (texto = '') => (D.whatsapp ? `https://wa.me/${D.whatsapp}${texto ? '?text=' + encodeURIComponent(texto) : ''}` : '');
 
+const slug = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Botão "Quero Experimentar!": só aparece com JavaScript (classe .js), o resto do site funciona sem ele.
+const qeBtn = ({ nome, cat, grupo = '', origem }) =>
+  `<button type="button" class="qe" aria-pressed="false" data-qe="${esc(slug([origem, cat, grupo, nome].join('-')))}" data-nome="${esc(nome)}" data-cat="${esc(cat)}" data-grupo="${esc(grupo)}" data-origem="${esc(origem)}" aria-label="Quero experimentar: ${esc(nome)}">${ico.mais}${ico.ok}</button>`;
+
 const linhas = (arr, cls = '') =>
   arr.map((l, i) => `<span class="ln ${cls}" style="--i:${i}"><span>${l}</span></span>`).join('');
 
@@ -31,7 +36,8 @@ const hanko = (cls = '') => `<svg class="hanko ${cls}" viewBox="0 0 100 100" rol
 const ico = {
   rel: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>',
-  mais: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  mais: '<svg class="i-mais" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  ok: '<svg class="i-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   menos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
   esq: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   dir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
@@ -47,6 +53,7 @@ const turnosTxt = (turnos) => turnos.map(([a, f]) => `${hh(a)} às ${hh(f)}`).jo
 function dadosCliente() {
   return {
     whatsapp: D.whatsapp, telefone: tel.exibir, telHref: tel.tel,
+    nome: D.nome, endereco: enderecoLinha, instagram: D.instagram.usuario,
     horarios: D.horarios, feriados: D.feriados,
     valores: D.valores, reserva: D.reserva,
     galeria: D.galeria.map((g) => ({ src: g.src, alt: g.alt, legenda: g.legenda })),
@@ -157,7 +164,7 @@ function listaRodizio() {
   }).join('');
   const paineis = D.rodizioMenu.map((c, i) => {
     let k = 0;
-    const grupos = c.grupos.map((g) => `<div class="rz-grupo">${g.nome ? `<h4 class="rz-grupo-nome">${esc(g.nome)}</h4>` : ''}<ul class="rz-itens">${g.itens.map((it) => `<li style="--i:${k++}">${esc(it)}</li>`).join('')}</ul></div>`).join('');
+    const grupos = c.grupos.map((g) => `<div class="rz-grupo">${g.nome ? `<h4 class="rz-grupo-nome">${esc(g.nome)}</h4>` : ''}<ul class="rz-itens">${g.itens.map((it) => `<li style="--i:${k++}"><span class="rz-nome">${esc(it)}</span>${qeBtn({ nome: it, cat: c.nome, grupo: g.nome || '', origem: 'Rodízio' })}</li>`).join('')}</ul></div>`).join('');
     return `<div class="painel" role="tabpanel" id="painel-${c.id}" aria-labelledby="aba-${c.id}" data-painel="${i}"><h3 class="painel-titulo">${esc(c.nome)}</h3>${grupos}</div>`;
   }).join('');
   return `<div class="rodizio-itens" id="rodizio-itens" aria-labelledby="rz-titulo">
@@ -165,6 +172,7 @@ function listaRodizio() {
       ${legenda('Tudo no rodízio')}
       <h3 id="rz-titulo" class="rz-titulo"><span class="rz-num" data-contar="${totalRodizio}">${totalRodizio}</span><span class="rz-txt">opções à mesa,<br>sem limite de rodadas.</span></h3>
     </header>
+    <div class="qe-dica" data-rv><p><strong>Quero Experimentar!</strong><span>Toque no + dos itens que você quer provar. A sua lista vira uma imagem com a marca do Yojiro, para mostrar na mesa.</span></p><button type="button" class="btn btn-preto" data-qe-abrir>Ver minha lista <b data-qe-n>0</b></button></div>
     <div class="abas" role="tablist" aria-label="Categorias do rodízio" data-rv>${abas}</div>
     <div class="paineis" data-rv style="--d:1">${paineis}</div>
     <p class="rz-nota" data-rv>Itens conforme o cardápio do rodízio. A disponibilidade pode variar no dia. Para ver bebidas, drinks e sobremesas à la carte, <a href="#cardapio">vá ao cardápio</a>.</p>
@@ -234,7 +242,7 @@ function secCardapio() {
   const grupoHtml = (g, cat) => {
     const itens = g.itens.map((it, i) => {
       const preco = it.preco != null ? `<em class="item-preco">${brl(it.preco)}</em>` : '';
-      return `<li style="--i:${i}" data-busca="${esc((it.nome + ' ' + (it.descricao || '') + ' ' + g.nome + ' ' + cat.nome).toLowerCase())}"><strong>${esc(it.nome)}</strong>${it.descricao ? `<span>${esc(it.descricao)}</span>` : ''}${preco}</li>`;
+      return `<li style="--i:${i}" data-busca="${esc((it.nome + ' ' + (it.descricao || '') + ' ' + g.nome + ' ' + cat.nome).toLowerCase())}"><strong>${esc(it.nome)}</strong>${it.descricao ? `<span>${esc(it.descricao)}</span>` : ''}${preco}${qeBtn({ nome: it.nome, cat: cat.nome, grupo: g.nome || '', origem: 'À la carte' })}</li>`;
     }).join('');
     return `<div class="grupo"><h4 class="grupo-nome"><span>${esc(g.nome)}</span>${g.precoGrupo != null ? `<em class="grupo-preco">${brl(g.precoGrupo)} cada</em>` : ''}</h4><ul class="itens">${itens}</ul></div>`;
   };
@@ -247,7 +255,7 @@ function secCardapio() {
   <div class="cardapio-txt">
     ${legenda('Cardápio à la carte')}
     <h2 id="cardapio-titulo" class="h2">${linhas(['À la', 'carte.'])}</h2>
-    <p class="cardapio-lead" data-rv>O rodízio tem a sua lista completa <a href="#rodizio-itens">logo acima</a>. Aqui está o que se pede à parte. Confirme com a equipe quais bebidas já estão incluídas no seu rodízio.</p>
+    <p class="cardapio-lead" data-rv>O rodízio tem a sua lista completa <a href="#rodizio-itens">logo acima</a>. Aqui está o que se pede à parte. Confirme com a equipe quais bebidas já estão incluídas no seu rodízio. Toque no + para juntar o que quer provar na sua lista <strong>Quero Experimentar!</strong>.</p>
     <div class="cardapio-ferr" data-rv>
       <label class="busca"><span class="sr-only">Buscar no cardápio</span>${ico.busca}<input type="search" id="busca" placeholder="Buscar: gin, suco, petit gâteau..." ${total ? '' : 'disabled'} autocomplete="off"></label>
       ${D.cardapio.pdf ? `<a class="btn btn-contorno-escuro" href="${esc(D.cardapio.pdf)}" download>Baixar cardápio em PDF</a>` : ''}
@@ -323,6 +331,7 @@ function secReservar() {
     <div class="campo campo-ocasiao"><label for="f-ocasiao">Ocasião</label><select id="f-ocasiao" name="ocasiao">${r.ocasioes.map((o) => `<option>${esc(o)}</option>`).join('')}</select></div>
     <div class="campo campo-obs"><label for="f-obs">Observação <small>(opcional)</small></label><textarea id="f-obs" name="obs" rows="2" maxlength="300"></textarea></div>
     <p class="resumo-calc" id="resumo-calc" hidden><span id="resumo-calc-txt"></span> <button type="button" id="resumo-calc-x">Remover do pedido</button></p>
+    <p class="resumo-calc" id="resumo-qe" hidden><span id="resumo-qe-txt"></span> <button type="button" data-qe-abrir>Ver lista</button></p>
     <p class="erro" id="f-erro" role="alert" aria-live="polite"></p>
     <button type="submit" class="btn btn-preto btn-grande">${D.whatsapp ? 'Enviar pelo WhatsApp' : 'Gerar mensagem do pedido'}</button>
     <div class="mensagem-pronta" id="msg-pronta" hidden>
@@ -394,6 +403,37 @@ function secFaq() {
 </section>`;
 }
 
+
+function secExperimentar() {
+  return `<button type="button" class="qe-barra" id="qe-barra" data-qe-abrir hidden aria-haspopup="dialog"><span>Quero Experimentar!</span><b data-qe-n>0</b></button>
+<div class="qe-fundo" id="qe-fundo" hidden></div>
+<aside class="qe-painel" id="qe-painel" role="dialog" aria-modal="true" aria-labelledby="qe-titulo" hidden>
+  <header class="qe-cab">
+    <h2 id="qe-titulo">Quero Experimentar!</h2>
+    <button type="button" class="qe-fechar" data-qe-fechar aria-label="Fechar a lista">${ico.fechar}</button>
+  </header>
+  <div class="qe-corpo">
+    <p class="qe-intro">Marque o que você quer provar. A lista vira uma imagem com a marca do Yojiro: mostre na mesa e peça sem esquecer nada. Não é um pedido; valores e disponibilidade são confirmados no restaurante.</p>
+    <div class="campo qe-nome"><label for="qe-nome">Seu nome <small>(opcional, aparece na imagem)</small></label><input id="qe-nome" type="text" maxlength="30" autocomplete="given-name"></div>
+    <div id="qe-lista" class="qe-lista" aria-live="polite"></div>
+    <p class="qe-vazio" id="qe-vazio">Nenhum item ainda. Toque no <b>+</b> ao lado dos itens do rodízio ou do cardápio.</p>
+    <figure class="qe-previa" id="qe-previa" hidden><img alt="Prévia da imagem Quero Experimentar com os itens escolhidos" id="qe-previa-img"></figure>
+  </div>
+  <footer class="qe-acoes">
+    <div class="qe-acoes-lin">
+      <button type="button" class="btn btn-verm" id="qe-png">Baixar imagem</button>
+      <button type="button" class="btn btn-contorno-claro" id="qe-pdf">Baixar PDF</button>
+      <button type="button" class="btn btn-contorno-claro" id="qe-compartilhar" hidden>Compartilhar</button>
+    </div>
+    <div class="qe-acoes-lin">
+      <a class="btn btn-contorno-claro" href="#reservar" id="qe-reservar" data-qe-fechar>Levar para a reserva</a>
+      <button type="button" class="qe-limpar" id="qe-limpar">Limpar lista</button>
+    </div>
+    <p class="qe-status" id="qe-status" role="status" aria-live="polite"></p>
+  </footer>
+</aside>`;
+}
+
 function secRodape() {
   return `<footer class="rodape escuro">
   <div class="rodape-topo">
@@ -439,8 +479,10 @@ ${secOnde()}
 ${secFaq()}
 </main>
 ${secRodape()}
+${secExperimentar()}
 <script type="application/json" id="dados-site">${JSON.stringify(dadosCliente()).replace(/</g, '\\u003c')}</script>
 <script src="/js/site.js" defer></script>
+<script src="/js/experimentar.js" defer></script>
 </body>
 </html>
 `;
@@ -459,6 +501,7 @@ export function paginaPrivacidade() {
   <p>Este site é do ${esc(D.nome)}, ${esc(p.razaoSocial)}, CNPJ ${esc(p.cnpj)}, ${esc(enderecoLinha)}. Responsável pelos dados: ${esc(p.encarregado)}.${D.email ? ` Contato: ${esc(D.email)}.` : ''}</p>
   <h2>Quais dados tratamos</h2>
   <p>O formulário de reserva e a calculadora usam nome, data, horário, número de pessoas, ocasião e observação. Esses dados <strong>não são enviados para um servidor deste site</strong>: eles apenas montam uma mensagem que você envia por conta própria ao restaurante. O WhatsApp, quando usado, tem a sua própria política.</p>
+  <p>A lista <strong>Quero Experimentar!</strong> (itens que você marca e o nome opcional) fica guardada <strong>só no seu aparelho</strong>, no armazenamento do navegador, e a imagem ou o PDF são gerados no próprio aparelho. Nada disso é enviado a um servidor deste site. Para apagar, use "Limpar lista" ou limpe os dados do navegador.</p>
   <p>O navegador guarda localmente o último nome digitado e a última escolha na calculadora, para facilitar uma próxima visita. Você pode apagar esses dados nos ajustes do navegador.</p>
   <h2>Medição de visitas e cookies</h2>
   <p>Quando configurados, usamos o Google Tag Manager e o Pixel do Facebook para entender o uso do site e medir anúncios. Eles <strong>só são carregados se você aceitar</strong> no aviso de cookies.</p>

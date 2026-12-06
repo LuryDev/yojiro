@@ -24,6 +24,8 @@ const css = await transform(readFileSync('src/css/main.css', 'utf8'), { loader: 
 writeFileSync(dist + 'css/main.css', css.code);
 const js = await transform(readFileSync('src/js/site.js', 'utf8'), { minify: true, target: 'es2020' });
 writeFileSync(dist + 'js/site.js', js.code);
+const jsQE = await transform(readFileSync('src/js/experimentar.js', 'utf8'), { minify: true, target: 'es2020' });
+writeFileSync(dist + 'js/experimentar.js', jsQE.code);
 
 // Cena 3D (Three.js só com o que usamos), carregada sob demanda pelo site.js
 await build({
