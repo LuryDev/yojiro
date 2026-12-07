@@ -99,9 +99,9 @@ function jsonLdRestaurante() {
   return {
     '@context': 'https://schema.org', '@type': 'Restaurant', '@id': D.dominio + '/#restaurante',
     name: D.nome, url: D.dominio + '/', image: D.dominio + '/og.jpg',
-    description: 'Rodízio de sushi em São Vicente: rodízio completo e pratos exclusivos, com bebidas e sobremesas à vontade, no Itararé.',
+    description: 'Rodízio japonês all inclusive em São Vicente: rodízio completo e pratos exclusivos, com bebidas e sobremesas à vontade, no Itararé.',
     servesCuisine: ['Japonesa', 'Sushi', 'Rodízio'], priceRange: D.google.faixaPrecoLd,
-    telephone: tel.tel, email: D.email || undefined, acceptsReservations: true, hasMap: D.google.linkMapa,
+    telephone: tel.tel, email: D.email || undefined, acceptsReservations: true, hasMap: D.google.linkMapa, hasMenu: D.dominio + '/#cardapio',
     address: { '@type': 'PostalAddress', streetAddress: end.rua, addressLocality: end.cidade, addressRegion: end.uf, postalCode: end.cep, addressCountry: 'BR' },
     openingHoursSpecification: specs,
     aggregateRating: { '@type': 'AggregateRating', ratingValue: String(D.google.nota), reviewCount: String(D.google.avaliacoes), bestRating: '5' },
@@ -139,7 +139,7 @@ function secHero() {
       <span class="ln ln-b" style="--i:1"><span>japonês</span></span>
       <span class="ln ln-c" style="--i:2"><span>em São Vicente.</span></span>
     </h1>
-    <p class="hero-apoio" data-rv style="--d:3">Bebidas e sobremesas à vontade.</p>
+    <p class="hero-apoio" data-rv style="--d:3"><strong>ALL INCLUSIVE:</strong> comida, bebidas e sobremesas à vontade.</p>
     <ul class="hero-chips" data-rv style="--d:4"><li><strong>${totalRodizio}</strong> opções no rodízio</li><li>A partir de <strong>${brl(menorPreco)}</strong></li></ul>
     <p class="hero-acoes" data-rv style="--d:5"><a class="btn btn-verm btn-grande" href="#reservar">Reservar mesa</a><a class="link-texto" href="#rodizio-itens">O que entra no rodízio</a><a class="link-texto" href="#valores">Ver valores</a></p>
   </div>
@@ -186,7 +186,7 @@ function secRodizio() {
   return `<section class="rodizio papel" id="rodizio" aria-labelledby="rodizio-titulo">
   <p class="v-jp rodizio-jp" lang="ja" aria-hidden="true">食べ放題</p>
   <div class="rodizio-txt">
-    ${legenda('O rodízio')}
+    ${legenda('Rodízio ALL INCLUSIVE')}
     <h2 id="rodizio-titulo" class="h2">${linhas(['Rodízio completo.', 'Pratos exclusivos.'])}</h2>
     <p class="rodizio-lead" data-rv>Bebidas e sobremesas à vontade, no mesmo valor. Sente, escolha e fique o tempo que a mesa pedir.</p>
     <ul class="incluso">
@@ -199,24 +199,37 @@ function secRodizio() {
 </section>`;
 }
 
+// Horário de cada faixa de preço, calculado a partir de D.horarios.
+function horarioFaixa(id) {
+  const dia = (d) => D.horarios.find((h) => h.dias.includes(d)).turnos;
+  if (id === 'almoco') return turnosTxt([dia(1)[0]]);
+  if (id === 'jantar-semana') return turnosTxt(dia(1).slice(-1));
+  if (id === 'jantar-sexta') return turnosTxt(dia(5).slice(-1));
+  return `Sábado ${turnosTxt(dia(6))}; domingo e feriados ${turnosTxt(dia(0))}`;
+}
+
 function secValores() {
   const v = D.valores;
   const kids = v.kids.map((k) => `<li><span class="linha-t">${esc(k.rotulo)}</span><span class="linha-r">${esc(k.regra)}</span></li>`).join('');
   return `<section class="valores escuro" id="valores" aria-labelledby="valores-titulo">
   <header class="valores-cab">
-    ${legenda('Rodízio individual')}
+    ${legenda('Rodízio ALL INCLUSIVE, por pessoa')}
     <h2 id="valores-titulo" class="h2">${linhas(['Valores'])}</h2>
     <p class="valores-data" data-rv>Atualizado em ${esc(v.atualizadoEm)} (${esc(v.fonte)}). Confirme ao reservar.</p>
   </header>
   <div class="cartaz">
     ${hanko('cartaz-hanko')}
     <ul class="cartaz-lista">
-      ${v.faixas.map((f) => `<li data-rv><div><span class="linha-t">${esc(f.rotulo)}</span><span class="linha-q">${esc(f.quando)}</span></div><span class="preco">${brl(f.preco)}</span></li>`).join('')}
+      ${v.faixas.map((f) => `<li data-rv><div><span class="linha-t">${esc(f.rotulo)}</span><span class="linha-q">${esc(f.quando)}</span><span class="linha-q">${horarioFaixa(f.id)}</span></div><span class="preco">${brl(f.preco)}</span></li>`).join('')}
     </ul>
     <p class="cartaz-incluso" data-rv>${esc(v.incluso)}</p>
+    <p class="cartaz-nota"><a href="#rodizio-itens">Ver as ${totalRodizio} opções incluídas no rodízio</a></p>
     <h3 class="cartaz-sub">Rodízio kids</h3>
     <ul class="cartaz-kids" data-rv>${kids}</ul>
     <p class="cartaz-nota">${esc(v.kidsNota)}</p>
+    <h3 class="cartaz-sub">Condições especiais</h3>
+    <ul class="cartaz-kids">${D.bomSaber.filter((b) => ['aniversariante', 'bariatricos'].includes(b.id)).map((b) => `<li><span class="linha-t">${esc(b.t)}</span><span class="linha-r">${esc(b.d)}</span></li>`).join('')}</ul>
+    <p class="cartaz-nota">Confirme as condições ao reservar.</p>
   </div>
   <form class="calc" id="calc" data-rv style="--d:2" aria-labelledby="calc-titulo">
     <h3 id="calc-titulo" class="calc-titulo">Calcule o seu grupo</h3>
@@ -256,18 +269,23 @@ function secCardapio() {
     <p class="palco-rotulo" data-palco-rotulo>${esc(cats[0].nome)}</p>
   </div>
   <div class="cardapio-txt">
-    ${legenda('Cardápio à la carte')}
-    <h2 id="cardapio-titulo" class="h2">${linhas(['À la', 'carte.'])}</h2>
-    <p class="cardapio-lead" data-rv>O rodízio tem a sua lista completa <a href="#rodizio-itens">logo acima</a>. Aqui está o que se pede à parte. Confirme com a equipe quais bebidas já estão incluídas no seu rodízio. Toque no + para juntar o que quer provar na sua lista <strong>Quero Experimentar!</strong>.</p>
+    ${legenda('Cardápio digital')}
+    <h2 id="cardapio-titulo" class="h2">${linhas(['Cardápio', 'completo.'])}</h2>
+    <p class="cardapio-lead" data-rv>Os pratos e sobremesas do rodízio estão na <a href="#rodizio-itens">lista do rodízio</a>; abaixo ficam bebidas, drinks e sobremesas à la carte. A busca procura em tudo. Confirme com a equipe quais bebidas já estão incluídas no seu rodízio. Toque no + para juntar o que quer provar na sua lista <strong>Quero Experimentar!</strong>.</p>
+    <nav class="atalhos" aria-label="Partes do cardápio"><a href="#rodizio-itens">Pratos do rodízio</a>${cats.map((c) => `<a href="#cat-${c.id}">${esc(c.nome)}</a>`).join('')}</nav>
     <div class="cardapio-ferr" data-rv>
-      <label class="busca"><span class="sr-only">Buscar no cardápio</span>${ico.busca}<input type="search" id="busca" placeholder="Buscar: gin, suco, petit gâteau..." ${total ? '' : 'disabled'} autocomplete="off"></label>
+      <label class="busca"><span class="sr-only">Buscar no cardápio</span>${ico.busca}<input type="search" id="busca" placeholder="Buscar: temaki, gin, petit gâteau..." ${total ? '' : 'disabled'} autocomplete="off"></label>
       ${D.cardapio.pdf ? `<a class="btn btn-contorno-escuro" href="${esc(D.cardapio.pdf)}" download>Baixar cardápio em PDF</a>` : ''}
     </div>
     <ul class="cat-lista" id="cat-lista">
-      ${cats.map((c, i) => `<li class="cat ${i === 0 ? 'ativa' : ''}" data-cat="${i}">
+      ${cats.map((c, i) => `<li class="cat ${i === 0 ? 'ativa' : ''}" id="cat-${c.id}" data-cat="${i}">
         <h3 class="cat-nome">${esc(c.nome)}</h3>
         ${c.grupos.map((g) => grupoHtml(g, c)).join('')}
       </li>`).join('')}
+      <li class="cat cat-rz" hidden>
+        <h3 class="cat-nome">No rodízio</h3>
+        ${D.rodizioMenu.flatMap((c) => c.grupos.map((g) => `<div class="grupo"><h4 class="grupo-nome"><span>${esc(c.nome)}${g.nome ? ': ' + esc(g.nome) : ''}</span></h4><ul class="itens">${g.itens.map((it) => `<li data-busca="${esc([it, g.nome || '', c.nome, 'rodízio'].join(' '))}"><strong>${esc(it)}</strong>${qeBtn({ nome: it, cat: c.nome, grupo: g.nome || '', origem: 'Rodízio' })}</li>`).join('')}</ul></div>`)).join('')}
+      </li>
     </ul>
     <p class="cardapio-aviso" id="cardapio-aviso" ${total ? 'hidden' : ''}>O cardápio completo está sendo atualizado. Pergunte no salão ou ligue para <a href="tel:${tel.tel}">${esc(tel.exibir)}</a>.</p>
     <p class="cardapio-aviso" id="busca-vazia" hidden>Nenhum item encontrado para essa busca.</p>
@@ -319,7 +337,7 @@ function secReservar() {
   <div class="reservar-esq">
     ${legenda('Reservar')}
     <h2 id="reservar-titulo" class="h2">${linhas(['Reserve', 'sua mesa.'])}</h2>
-    <p class="reservar-txt" data-rv>Preencha o pedido. ${D.whatsapp ? 'A mensagem abre pronta no WhatsApp do Yojiro.' : 'O site monta a mensagem e você a envia ou liga para a casa.'} A reserva vale depois da confirmação da equipe.</p>
+    <p class="reservar-txt" data-rv>Preencha o pedido. ${D.whatsapp ? 'A mensagem abre pronta no WhatsApp do Yojiro.' : 'O site escreve a mensagem e abre o seu WhatsApp com ela pronta.'} A reserva vale depois da confirmação da equipe.</p>
     <dl class="reservar-dados" data-rv>
       <div><dt>${ico.tel}<span>Telefone</span></dt><dd><a href="tel:${tel.tel}">${esc(tel.exibir)}</a></dd></div>
       <div><dt>${ico.rel}<span>Horários</span></dt><dd>${D.horarios.map((h) => `<span>${esc(h.rotulo)}: ${turnosTxt(h.turnos)}</span>`).join('')}</dd></div>
@@ -336,12 +354,12 @@ function secReservar() {
     <p class="resumo-calc" id="resumo-calc" hidden><span id="resumo-calc-txt"></span> <button type="button" id="resumo-calc-x">Remover do pedido</button></p>
     <p class="resumo-calc" id="resumo-qe" hidden><span id="resumo-qe-txt"></span> <button type="button" data-qe-abrir>Ver lista</button></p>
     <p class="erro" id="f-erro" role="alert" aria-live="polite"></p>
-    <button type="submit" class="btn btn-preto btn-grande">${D.whatsapp ? 'Enviar pelo WhatsApp' : 'Gerar mensagem do pedido'}</button>
+    <button type="submit" class="btn btn-preto btn-grande">${D.whatsapp ? 'Enviar pelo WhatsApp' : 'Gerar mensagem para o WhatsApp'}</button>
     <div class="mensagem-pronta" id="msg-pronta" hidden>
       <label for="msg-texto">Mensagem do pedido</label>
       <textarea id="msg-texto" rows="7" readonly></textarea>
-      <div class="msg-acoes"><button type="button" class="btn btn-preto" id="msg-copiar">Copiar mensagem</button><a class="btn btn-contorno-claro" href="tel:${tel.tel}">Ligar ${esc(tel.exibir)}</a></div>
-      <p class="nota">Cole a mensagem na conversa com o restaurante ou leia para quem atender.</p>
+      <div class="msg-acoes"><a class="btn btn-preto" id="msg-wa" href="https://wa.me/" target="_blank" rel="noopener">Abrir no WhatsApp</a><button type="button" class="btn btn-contorno-claro" id="msg-copiar">Copiar mensagem</button><a class="btn btn-contorno-claro" href="tel:${tel.tel}">Ligar ${esc(tel.exibir)}</a></div>
+      <p class="nota">No WhatsApp, escolha a conversa do restaurante. Se preferir, copie a mensagem ou ligue.</p>
     </div>
   </form>
 </section>`;
@@ -356,6 +374,7 @@ function secAvaliacoes() {
     <p class="aval-nota" aria-label="Nota ${fmtNota(g.nota)} de 5"><span data-contar="${g.nota}" data-dec="1">${fmtNota(g.nota)}</span></p>
     <p class="aval-total"><span data-contar="${g.avaliacoes}">${fmtInt(g.avaliacoes)}</span> avaliações no Google, em uma escala de 1 a 5. Dado de ${esc(g.atualizadoEm)}.</p>
     <a class="btn btn-preto" href="${esc(g.linkAvaliar)}" target="_blank" rel="noopener">Avaliar no Google</a>
+    <a class="btn btn-contorno-escuro" href="${esc(g.linkMapa)}" target="_blank" rel="noopener">Ler as avaliações</a>
   </div>
   <div class="aval-textos">
     ${D.avaliacoes.map((a, i) => `<figure class="citacao citacao-${i + 1}" data-rv style="--d:${i}"><!-- [CONFIRMAR autorização] -->
@@ -468,8 +487,8 @@ function secRodape() {
 }
 
 export function paginaInicial() {
-  const titulo = 'Yojiro Sushi | Rodízio de sushi em São Vicente, restaurante japonês no Itararé';
-  const descricao = `Rodízio japonês em São Vicente: rodízio completo e pratos exclusivos, bebidas e sobremesas à vontade. Valores, calculadora do grupo, horários e reserva. Itararé.`;
+  const titulo = 'Rodízio japonês em São Vicente, all inclusive | Yojiro Sushi';
+  const descricao = `Rodízio japonês all inclusive em São Vicente: pratos exclusivos, bebidas e sobremesas à vontade. Valores, calculadora do grupo, horários e reserva. Itararé.`;
   return `${head({ titulo, descricao, caminho: '/', jsonld: [jsonLdRestaurante(), jsonLdFaq()] })}
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>

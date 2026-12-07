@@ -107,3 +107,10 @@ O cliente toca no + de cada item (rodízio e à la carte), monta a lista e baixa
 
 ## Cache
 O build coloca `?v=<hash>` nas URLs de CSS e JS (`build.mjs`), para o navegador nunca misturar HTML novo com CSS/JS antigo. Sempre publique a pasta `dist/` inteira.
+
+## Revisão da proposta (07/12/2026)
+- "ALL INCLUSIVE" no topo, rodízio, valores, FAQ e SEO. Horários e condições especiais junto da tabela de preços.
+- Cardápio: atalhos e busca que inclui os pratos do rodízio (sem diferenciar acentos).
+- Reserva: sem o número do restaurante, "Abrir no WhatsApp" abre a mensagem pronta e o cliente escolhe a conversa. Com `whatsapp` preenchido, vai direto para o restaurante.
+- `dominio` agora é o endereço publicado (yojiro-nine.vercel.app). Isso substitui o palpite yojirosushi.com.br citado acima.
+- Continua pendente: fotos reais, logo, número do WhatsApp, confirmação de preços/cardápio e painel de edição para o dono (hoje: `src/dados.js` + novo deploy).

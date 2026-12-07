@@ -8,7 +8,7 @@
 export const dados = {
   // ---------------------------------------------------------------- Marca ---
   nome: 'Yojiro Sushi',
-  dominio: 'https://yojirosushi.com.br', // [CONFIRMAR] disponibilidade e quem registra
+  dominio: 'https://yojiro-nine.vercel.app', // endereço publicado hoje. Trocar quando o restaurante registrar um domínio próprio
   instagram: { usuario: 'yojirosushisaovicente', seguidores: '56,5 mil' },
   email: '', // [CONFIRMAR]. Vazio = não aparece.
   bio: 'Rodízio completo e pratos exclusivos. Bebidas e sobremesas à vontade!',
@@ -248,7 +248,7 @@ export const dados = {
   // ------------------------------------------------------------------- FAQ ---
   // Só dados confirmados. {tel} é trocado pelo telefone.
   faq: [
-    { p: 'Como funciona o rodízio?', r: 'O rodízio é completo e inclui pratos exclusivos da casa, com bebidas e sobremesas à vontade. O valor muda conforme o dia e o período; veja a tabela de valores e use a calculadora para o seu grupo.' },
+    { p: 'Como funciona o rodízio?', r: 'O rodízio é all inclusive: é completo e inclui pratos exclusivos da casa, com bebidas e sobremesas à vontade. O valor muda conforme o dia e o período; veja a tabela de valores e use a calculadora para o seu grupo.' },
     { p: 'Quanto pagam as crianças?', r: 'Até 5 anos não pagam. De 6 a 10 anos pagam 50% do valor adulto. A partir de 11 anos, valor integral. A regra vale mediante apresentação de documento.' },
     { p: 'Como faço a reserva?', r: 'Pelo formulário do site: você escolhe data, horário, adultos e crianças e o site monta a mensagem do pedido. Também dá para ligar para {tel}. A reserva vale depois da confirmação da equipe.' },
     { p: 'Aniversariante tem alguma cortesia?', r: 'O aniversariante do dia ganha um pétit gateau de cortesia. Confirme as regras ao reservar.' },

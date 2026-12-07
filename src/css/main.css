@@ -650,3 +650,12 @@ html.qe-aberto { overflow: hidden; }
   .js .qe-painel, .js .qe-fundo, .js .qe-toast { transition: none !important; }
 }
 .qe-nome[hidden], .qe-previa img[hidden] { display: none; }
+
+/* Atalhos do cardápio e links do cartaz */
+.atalhos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.atalhos a { border: 1px solid var(--linha-tinta); padding: 10px 14px; font-weight: 700; font-size: .92rem; text-decoration: none; }
+.atalhos a:hover { border-color: var(--verm-fosco); color: var(--verm-fosco); }
+.cat { scroll-margin-top: 90px; }
+.cat.cat-rz { opacity: 1; }
+.cartaz-nota a { color: inherit; text-underline-offset: 3px; }
+.aval-nota-bloco .btn { margin: 0 8px 8px 0; }

@@ -42,7 +42,7 @@
 
   // Ordem do cardápio no site (rodízio primeiro, depois à la carte); itens fora da página vão para o fim.
   const ordenados = () => {
-    const pos = new Map($$('.qe').map((b, k) => [b.dataset.qe, k]));
+    const pos = new Map($$('.qe').map((b, k) => [b.dataset.qe, k]).reverse()); // vale a 1ª ocorrência
     return [...itens].sort((a, b) => (pos.get(a.id) ?? 1e6) - (pos.get(b.id) ?? 1e6));
   };
   const porOrigem = () => ORIGENS.map((o) => [o, ordenados().filter((i) => i.origem === o)]).filter(([, l]) => l.length);
@@ -390,9 +390,12 @@
       if (!itens.length) return '';
       const linhas = ['Quero experimentar (lista do site):'];
       porOrigem().forEach(([o, l]) => {
-        const nomes = l.map((i) => (i.q > 1 ? `${i.q}x ${i.nome}` : i.nome));
-        const mostra = nomes.slice(0, 25).join(', ') + (nomes.length > 25 ? ` e mais ${nomes.length - 25}` : '');
-        linhas.push(`${o === 'Rodízio' ? 'No rodízio' : 'À la carte'}: ${mostra}`);
+        linhas.push(o === 'Rodízio' ? 'No rodízio:' : 'À la carte:');
+        [...new Set(l.map((i) => i.cat))].forEach((cat) => {
+          const nomes = l.filter((i) => i.cat === cat).map((i) => `${i.q > 1 ? `${i.q}x ` : ''}${i.nome}${i.grupo && i.grupo !== cat ? ` (${i.grupo})` : ''}`);
+          const mostra = nomes.slice(0, 25).join(', ') + (nomes.length > 25 ? ` e mais ${nomes.length - 25}` : '');
+          linhas.push(`- ${cat}: ${mostra}`);
+        });
       });
       return linhas.join('\n');
     },

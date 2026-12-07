@@ -239,6 +239,7 @@
       const texto = linhas.join('\n');
       if (D.whatsapp) { window.open(`https://wa.me/${D.whatsapp}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener'); return; }
       const pronta = $('#msg-pronta'); $('#msg-texto').value = texto; pronta.hidden = false;
+      $('#msg-wa').href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
       pronta.scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth', block: 'nearest' });
     });
     $('#msg-copiar')?.addEventListener('click', async (e) => {
@@ -266,15 +267,17 @@
   if (busca) {
     const vazia = $('#busca-vazia');
     busca.addEventListener('input', () => {
-      const q = busca.value.trim().toLowerCase(); let achou = 0;
+      const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const q = semAcento(busca.value.trim()); let achou = 0;
       cats.forEach((c) => {
         let n = 0;
         $$('.grupo', c).forEach((gr) => {
           let ng = 0;
-          $$('.itens li', gr).forEach((li) => { const ok = !q || li.dataset.busca.includes(q); li.hidden = !ok; if (ok) ng++; });
+          $$('.itens li', gr).forEach((li) => { const ok = !q || semAcento(li.dataset.busca).includes(q); li.hidden = !ok; if (ok) ng++; });
           gr.hidden = ng === 0; n += ng;
         });
-        c.hidden = n === 0; achou += n;
+        const soNaBusca = c.classList.contains('cat-rz');
+        c.hidden = n === 0 || (soNaBusca && !q); if (!soNaBusca || q) achou += n;
       });
       vazia.hidden = !q || achou > 0;
       if (palco) palco.classList.toggle('busca', !!q);
